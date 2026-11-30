@@ -19,18 +19,12 @@ bool has_compact_materials() {
     const auto* directory = std::getenv("AW_COMPACT_SHADER_DIR");
     return directory && *directory;
 }
-struct LightingOptions {
-    bool filter_visibility;
-    bool bloom;
-};
-const LightingOptions& lighting_options() {
-    static const LightingOptions options = [] {
+bool visibility_filter_enabled() {
+    static const bool enabled = [] {
         const char* filter = std::getenv("AW_HANDHELD_VISIBILITY_FILTER");
-        const char* bloom = std::getenv("AW_HANDHELD_BLOOM");
-        return LightingOptions{!filter || std::strcmp(filter, "1") == 0,
-                               !bloom || std::strcmp(bloom, "1") == 0};
+        return !filter || std::strcmp(filter, "1") == 0;
     }();
-    return options;
+    return enabled;
 }
 }
 
@@ -109,7 +103,7 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     // Keep the authored red visibility field and its canonical blue/dark
     // multiply response. Normal maps, coverage packing and blur passes vanish.
     clear(0x6e8); target(0x6e8); atlas(); pipeline(0xd48); bin(36);
-    if (lighting_options().filter_visibility) {
+    if (visibility_filter_enabled()) {
         pipeline(0xf88); texture(2, 0x6d0); texture(3, 0x690); texture(5, 0x6e0); draw();
         texture(0, 0x6e8); target(0x6a0); pipeline(0xc28); draw();
         texture(0, 0x6a0); target(0x6e8); pipeline(0xc48); draw();
@@ -153,7 +147,14 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     pipeline(0xbc8); bin(11);
     pipeline(0xbe8); bin(12);
     pipeline(0xd68); bin(13);
-    pipeline(0xbe8); bin(14);
+    if (count(14) > 0) {
+        // Use the summed lights for the original player material.
+        texture(1, 0x6a0);
+        aw_renderer_compact_active(0);
+        pipeline(0xbe8); bin(14);
+        aw_renderer_compact_active(1);
+        texture(1, 0x6b8);
+    }
     pipeline(0xd48); bin(15);
     pipeline(0xd68); bin(16);
     pipeline(0xbe8); bin(17); optional_geometry();
@@ -191,11 +192,6 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     }
     gpu.bind_target(gpu.user, current); atlas(); pipeline(0xd48); bin(31);
     if (!(0 >= load<float>(renderer, 0x574))) post(0xa88);
-    if (lighting_options().bloom) {
-        clear(0x6f8);
-        clear(0x700);
-        gpu.bloom(gpu.user, renderer, current, 3);
-    }
     if (load<std::uint32_t>(renderer, 0x578) != 1) post(0xaa8);
     post(0xa68); // Original552 grading always remains.
     if (inverted) {

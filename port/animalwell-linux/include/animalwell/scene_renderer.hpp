@@ -22,7 +22,6 @@ struct SceneGpu {
     std::uint32_t (*bin_start)(void*, std::uint32_t);
     std::uintptr_t (*render_original)(void*, void*, std::uint32_t, std::uint32_t,
                                       const SceneLightRange*, std::uintptr_t, std::uint8_t);
-    void (*bloom)(void*, const void*, std::uintptr_t, std::int32_t);
 };
 
 }

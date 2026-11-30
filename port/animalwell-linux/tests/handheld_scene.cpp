@@ -43,11 +43,11 @@ struct Context {
     std::vector<std::uintptr_t> target_phases;
     std::map<std::uintptr_t, unsigned> cleared;
     std::vector<OriginalSceneCall> original_scene_calls;
-    std::vector<std::int32_t> bloom_calls;
     std::array<std::uintptr_t, 10> textures{};
     std::uintptr_t target = 0;
     unsigned pipeline = 0;
     int expected_active = 1;
+    unsigned lit_player_draws = 0;
 };
 Context& context(void* user) { return *static_cast<Context*>(user); }
 void clear(void* user, std::uintptr_t target) { ++context(user).cleared[target]; }
@@ -59,7 +59,8 @@ void target(void* user, std::uintptr_t value) {
 }
 void pipeline(void* user, std::uintptr_t value) {
     auto& c = context(user);
-    require(compact_active == c.expected_active,
+    require(compact_active == c.expected_active ||
+                (c.expected_active && value == handle_base + 0xbe8 + 8),
             "Material selection changed after graph drawing began");
     c.pipeline = unsigned(value - handle_base - 8);
 }
@@ -105,6 +106,12 @@ void range(void* user, std::uint32_t first, std::uint32_t size) {
     if (compact_active) check_samplers(c);
     require(size == 3, "Synthetic bin range changed length");
     const unsigned bin = first / 1000;
+    if (c.expected_active && !compact_active) {
+        require(bin == 14 && c.pipeline == 0xbe8 &&
+                    c.textures[1] == handle_base + 0x6a0,
+                "Original lighting must be limited to the player draw");
+        ++c.lit_player_draws;
+    }
     ++c.drawn_bins[bin];
     c.draws.push_back({c.pipeline, int(bin)});
 }
@@ -117,9 +124,6 @@ std::uintptr_t original_scene(void* user, void*, std::uint32_t reset, std::uint3
     auto& c = context(user);
     c.original_scene_calls.push_back({effects, reset, static_cast<std::uint8_t>(update)});
     return handle_base + 0x6f0;
-}
-void bloom(void* user, const void*, std::uintptr_t, std::int32_t iterations) {
-    context(user).bloom_calls.push_back(iterations);
 }
 std::size_t draw_position(const Context& c, unsigned pipeline, int bin = -1) {
     for (std::size_t i = 0; i < c.draws.size(); ++i)
@@ -138,7 +142,6 @@ extern "C" void aw_renderer_compact_active(int value) { compact_active = value; 
 
 int main() {
     try {
-        unsetenv("AW_HANDHELD_BLOOM");
         std::vector<std::byte> renderer(0x1a0000);
         auto geometry = std::make_unique<AwGeometryState>();
         // Encode layout offsets into otherwise opaque, fake resource handles.
@@ -150,7 +153,7 @@ int main() {
         all_bins(c);
         const animalwell::SceneGpu gpu{&c, clear, target, pipeline, state, texture,
             constant, fullscreen, range, viewport, count,
-            start, original_scene, bloom};
+            start, original_scene};
         aw::ReadableSceneState history;
         auto render = [&](std::uint32_t reset, std::uint32_t update, std::uint8_t effects,
                           std::uintptr_t incoming = 0, bool handheld = true) {
@@ -236,7 +239,6 @@ int main() {
                         call.reset == (forced_reset ? 1u : reset) &&
                         call.update == static_cast<std::uint8_t>(update),
                     "Fallback changed quality, reset or update arguments");
-            require(c.bloom_calls.empty(), "Fallback also ran compact bloom");
             for (unsigned offset : fluid_targets)
                 require(c.cleared[handle_base + offset] == (clear_targets ? 1u : 0u),
                         "Compact transition did not clear each fluid target exactly once");
@@ -264,8 +266,10 @@ int main() {
             if (compact) {
                 render(0, 1, 2);
                 require(c.original_scene_calls.empty(), "Compact scene called the translated scene");
-                require(c.bloom_calls == std::vector<std::int32_t>{3},
-                        "Special room did not use three-round bloom");
+                require(c.lit_player_draws == 1 &&
+                            !c.cleared.contains(handle_base + 0x6f8) &&
+                            !c.cleared.contains(handle_base + 0x700),
+                        "Compact scenes must use the lit player and omit bloom");
                 const auto cloud_passes = std::count_if(c.draws.begin(), c.draws.end(),
                     [](const Draw& draw) { return draw.bin == -1 && draw.pipeline == 0xd28; });
                 require(cloud_passes == (scenario == 4 ? 1 : 0),
@@ -284,7 +288,7 @@ int main() {
         history = {};
         render(0, 0, 2);
         require(history.compact_last_scene && history.fluid_reset_pending &&
-                    c.original_scene_calls.empty() && c.bloom_calls == std::vector<std::int32_t>{3},
+                    c.original_scene_calls.empty(),
                 "Compact scene did not defer the complete fluid reset");
         all_bins(c); c.expected_active = 0;
         check_fallback(0, 256, 2, true, true, false);

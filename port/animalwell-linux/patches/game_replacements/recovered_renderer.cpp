@@ -80,13 +80,6 @@ std::int32_t count(void* u,std::uint32_t bin) {
 std::uint32_t start(void* u,std::uint32_t bin) { return bridge(u).geometry()->starts[bin]; }
 std::int32_t signed_start(void* u,std::uint32_t bin) { return std::bit_cast<std::int32_t>(start(u,bin)); }
 
-void bloom(void* user, const void* renderer, std::uintptr_t scene, std::int32_t iterations) {
-    auto& b = bridge(user);
-    auto& c = b.arguments(reinterpret_cast<std::uintptr_t>(b.geometry()) + 0x158,
-                          reinterpret_cast<std::uintptr_t>(renderer), scene,
-                          static_cast<std::uint32_t>(iterations));
-    F_1401025b0(&c);
-}
 std::uintptr_t original_scene(void* user, void* renderer, std::uint32_t reset,
                               std::uint32_t update, const SceneLightRange* lights,
                               std::uintptr_t incoming, std::uint8_t effects) {
@@ -102,7 +95,7 @@ std::uintptr_t scene(void* u,void* renderer,std::int32_t reset,std::int32_t upda
                      std::uintptr_t lights,
                      std::uintptr_t incoming,std::uint8_t effects) {
     const SceneGpu cb{u,clear_target,target,pipeline,state,texture,constant,
-                      fullscreen,range,viewport,count,start,original_scene,bloom};
+                      fullscreen,range,viewport,count,start,original_scene};
     static thread_local aw::ReadableSceneState history;
     const bool readable = readable_profile();
     const bool compact = readable && aw::readable_scene_supported(renderer, bridge(u).geometry());
