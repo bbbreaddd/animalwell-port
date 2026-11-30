@@ -1,0 +1,321 @@
+{
+  "schema": "animalwell-shaders-v1",
+  "suites": {
+    "fluid": {
+      "target": "verify-fluid-shaders",
+      "directories": [
+        "fluid",
+        "bloom",
+        "postprocess"
+      ]
+    },
+    "lighting": {
+      "target": "verify-lighting-shaders",
+      "directories": [
+        "lighting"
+      ]
+    },
+    "composite": {
+      "target": "verify-composite-shaders",
+      "directories": [
+        "composite"
+      ]
+    },
+    "field": {
+      "target": "verify-field-shader",
+      "directories": [
+        "procedural"
+      ]
+    },
+    "procedural": {
+      "target": "verify-procedural-shaders",
+      "directories": [
+        "procedural"
+      ]
+    },
+    "sprites": {
+      "target": "verify-sprite-shaders",
+      "directories": [
+        "sprites"
+      ]
+    }
+  },
+  "shaders": [
+    {
+      "asset": 543,
+      "stage": "fragment",
+      "source": "shaders/lighting/543.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 544,
+      "stage": "fragment",
+      "source": "shaders/procedural/544.frag.glsl",
+      "suite": "procedural"
+    },
+    {
+      "asset": 545,
+      "stage": "fragment",
+      "source": "shaders/sprites/545.frag.glsl",
+      "suite": "sprites"
+    },
+    {
+      "asset": 546,
+      "stage": "fragment",
+      "source": "shaders/sprites/546.frag.glsl",
+      "suite": "sprites"
+    },
+    {
+      "asset": 547,
+      "stage": "fragment",
+      "source": "shaders/lighting/547.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 548,
+      "stage": "fragment",
+      "source": "shaders/bloom/548.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 549,
+      "stage": "fragment",
+      "source": "shaders/lighting/549.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 550,
+      "stage": "fragment",
+      "source": "shaders/lighting/550.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 551,
+      "stage": "fragment",
+      "source": "shaders/lighting/551.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 552,
+      "stage": "fragment",
+      "source": "shaders/postprocess/552.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 553,
+      "stage": "fragment",
+      "source": "shaders/lighting/553.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 554,
+      "stage": "fragment",
+      "source": "shaders/lighting/554.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 555,
+      "stage": "fragment",
+      "source": "shaders/lighting/555.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 556,
+      "stage": "fragment",
+      "source": "shaders/procedural/556.frag.glsl",
+      "suite": "field"
+    },
+    {
+      "asset": 557,
+      "stage": "fragment",
+      "source": "shaders/fluid/557.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 558,
+      "stage": "fragment",
+      "source": "shaders/fluid/558.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 559,
+      "stage": "fragment",
+      "source": "shaders/fluid/559.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 560,
+      "stage": "fragment",
+      "source": "shaders/fluid/560.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 561,
+      "stage": "fragment",
+      "source": "shaders/fluid/561.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 562,
+      "stage": "fragment",
+      "source": "shaders/fluid/562.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 563,
+      "stage": "fragment",
+      "source": "shaders/fluid/563.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 564,
+      "stage": "fragment",
+      "source": "shaders/fluid/564.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 565,
+      "stage": "fragment",
+      "source": "shaders/fluid/565.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 566,
+      "stage": "fragment",
+      "source": "shaders/lighting/566.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 567,
+      "stage": "fragment",
+      "source": "shaders/lighting/567.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 568,
+      "stage": "fragment",
+      "source": "shaders/lighting/568.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 569,
+      "stage": "fragment",
+      "source": "shaders/bloom/569.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 570,
+      "stage": "fragment",
+      "source": "shaders/lighting/570.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 571,
+      "stage": "fragment",
+      "source": "shaders/bloom/571.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 572,
+      "stage": "fragment",
+      "source": "shaders/composite/572.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 573,
+      "stage": "fragment",
+      "source": "shaders/composite/573.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 574,
+      "stage": "fragment",
+      "source": "shaders/postprocess/574.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 575,
+      "stage": "fragment",
+      "source": "shaders/composite/575.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 576,
+      "stage": "fragment",
+      "source": "shaders/composite/576.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 577,
+      "stage": "fragment",
+      "source": "shaders/postprocess/577.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 578,
+      "stage": "fragment",
+      "source": "shaders/postprocess/578.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 579,
+      "stage": "fragment",
+      "source": "shaders/lighting/579.frag.glsl",
+      "suite": "lighting"
+    },
+    {
+      "asset": 580,
+      "stage": "fragment",
+      "source": "shaders/composite/580.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 581,
+      "stage": "fragment",
+      "source": "shaders/postprocess/581.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 582,
+      "stage": "fragment",
+      "source": "shaders/bloom/582.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 583,
+      "stage": "fragment",
+      "source": "shaders/composite/583.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 584,
+      "stage": "fragment",
+      "source": "shaders/composite/584.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 585,
+      "stage": "fragment",
+      "source": "shaders/composite/585.frag.glsl",
+      "suite": "composite"
+    },
+    {
+      "asset": 586,
+      "stage": "fragment",
+      "source": "shaders/postprocess/586.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 587,
+      "stage": "fragment",
+      "source": "shaders/postprocess/587.frag.glsl",
+      "suite": "fluid"
+    },
+    {
+      "asset": 628,
+      "stage": "vertex",
+      "source": "shaders/sprites/628.vert.glsl",
+      "suite": "sprites"
+    }
+  ]
+}

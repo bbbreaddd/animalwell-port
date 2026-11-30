@@ -1,0 +1,10 @@
+#!/bin/bash
+set -o pipefail
+kit="$(cd -- "$(dirname -- "$0")" && pwd)" || exit 1
+game="$(dirname -- "$kit")"
+if ! bash "$kit/first-launch.sh" "$game/gamedata/Animal Well.exe" "$game/prepared-game" 2>&1 |
+    tee "$game/patchlog.txt"; then
+    printf '%s\n' 'PATCH_FAIL_MSG:Game preparation failed. See patchlog.txt in the Animal Well folder.' \
+        'Patching process failed!'
+    exit 1
+fi

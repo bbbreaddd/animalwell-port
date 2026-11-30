@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./Animal Well.sh</path>
+    <name>Animal Well</name>
+    <desc>Explore a subterranean maze of puzzles, strange creatures, and hidden paths.</desc>
+    <releasedate>20240509T000000</releasedate>
+    <developer>Billy Basso</developer>
+    <publisher>Bigmode</publisher>
+    <genre>Adventure / Platformer</genre>
+    <image>./animalwell/screenshot.png</image>
+  </game>
+</gameList>

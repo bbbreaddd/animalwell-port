@@ -1,0 +1,18 @@
+#include "animalwell/geometry_queries.h"
+#include <string.h>
+
+uint32_t aw_pack_geometry(AwGeometryState *state, void *output, int32_t stride) {
+    if (!output) return 0;
+    uint8_t *destination = output;
+    uint32_t vertices = 0;
+    for (unsigned bin = 0; bin < 53; ++bin) {
+        state->starts[bin] = vertices;
+        for (const AwVertexBlock *block = state->heads[bin]; block; block = block->next) {
+            memmove(destination, block->vertices, (size_t)block->used_bytes);
+            destination += block->used_bytes;
+            /* The original divides each block separately, not the total bytes. */
+            vertices += (uint32_t)(block->used_bytes / stride);
+        }
+    }
+    return vertices;
+}

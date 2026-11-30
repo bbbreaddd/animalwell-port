@@ -1,0 +1,43 @@
+--- cc1_main.cpp
++++ cc1_main.cpp
+@@ -17,0 +18 @@
++#include "clang/CodeGen/CodeGenAction.h"
+@@ -27 +27,0 @@
+-#include "clang/FrontendTool/Utils.h"
+@@ -30 +29,0 @@
+-#include "llvm/LinkAllPasses.h"
+@@ -36,0 +36 @@
++#include "llvm/Support/CommandLine.h"
+@@ -197,4 +197,5 @@
+-  llvm::InitializeAllTargets();
+-  llvm::InitializeAllTargetMCs();
+-  llvm::InitializeAllAsmPrinters();
+-  llvm::InitializeAllAsmParsers();
++  LLVMInitializeAArch64TargetInfo();
++  LLVMInitializeAArch64Target();
++  LLVMInitializeAArch64TargetMC();
++  LLVMInitializeAArch64AsmPrinter();
++  LLVMInitializeAArch64AsmParser();
+@@ -249 +250,11 @@
+-    Success = ExecuteCompilerInvocation(Clang.get());
++    const auto &options = Clang->getFrontendOpts();
++    if (options.ShowVersion) {
++      llvm::cl::PrintVersionMessage();
++      Success = true;
++    } else if (options.ProgramAction == frontend::EmitObj) {
++      EmitObjAction action;
++      Success = Clang->ExecuteAction(action);
++    } else {
++      std::fprintf(stderr, "This compiler supports -cc1 -emit-obj only.\n");
++      Success = false;
++    }
+@@ -292,0 +304,9 @@
++}
++
++int main(int argc, char **argv) {
++  if (argc < 2 || llvm::StringRef(argv[1]) != "-cc1") {
++    std::fprintf(stderr, "Usage: clang-17 -cc1 [compiler options]\n");
++    return 2;
++  }
++  return cc1_main(llvm::ArrayRef<const char *>(argv+2,argc-2),argv[0],
++                  reinterpret_cast<void *>(main));

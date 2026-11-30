@@ -1,0 +1,37 @@
+{
+  "version": 4,
+  "name": "animalwell.zip",
+  "items": [
+    "Animal Well.sh",
+    "animalwell"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "Animal Well",
+    "desc": "Explore a subterranean maze of puzzles, strange creatures, and hidden paths.",
+    "inst": "Install the ZIP, copy your supported Animal Well.exe to ports/animalwell/gamedata/, and launch Animal Well. The first launch prepares the game on your handheld and can take several minutes.",
+    "genres": [
+      "platformer",
+      "adventure"
+    ],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": "2.39",
+    "runtime": [],
+    "reqs": [],
+    "availability": "paid",
+    "rtr": false,
+    "exp": true,
+    "porter": [
+      "bread"
+    ],
+    "store": [
+      {
+        "name": "Steam",
+        "gameurl": "https://store.steampowered.com/app/813230/ANIMAL_WELL/",
+        "developerurl": "https://www.animalwell.net/"
+      }
+    ]
+  }
+}
