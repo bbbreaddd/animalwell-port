@@ -2,7 +2,6 @@
 import argparse
 import json
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 
@@ -20,36 +19,12 @@ def production_native_functions(replacements):
 
 
 def write_inventory(boot, replacements, native):
-    graph = {path.stem.removeprefix('boot_'): set(re.findall(r'F_([0-9a-f]+)\(c\)', path.read_text()))
-             for path in boot.glob('boot_*.c') if path.name != 'boot_dispatch.c'}
-    stubs = (boot / 'unresolved.c').read_text()
-    missing = sorted(re.findall(r'^void F_([0-9a-f]+)\(', stubs, re.M))
-    reachable = set()
-    pending = ['14001bab0', '14001bbb0', '140055d10', '140060a00']
-    while pending:
-        address = pending.pop()
-        if address in reachable:
-            continue
-        reachable.add(address)
-        pending.extend(graph.get(address, set()) - reachable)
-    inventory = {
-        'schema': 1,
-        'framework_revision': REVISION,
-        'translated_functions': sorted(graph),
-        'native_replacements': sorted(native),
-        'intentional_fatal_replacements': replacements['intentional_fatal_replacements'],
-        'linker_wrappers': sorted(replacements['recovered_renderer_wrappers']),
-        'unimplemented_functions': [
-            {'address': address,
-             'callers': sorted(caller for caller, edges in graph.items() if address in edges),
-             'directly_reachable_from_game_roots': address in reachable}
-            for address in missing],
-        'unimplemented_imports': sorted(re.findall(r'^void (I_\w+)\(', stubs, re.M)),
-        'direct_call_closure_complete': not reachable.intersection(missing),
-        'limits': 'Direct calls only; indirect dispatch and behavioral correctness are not proven.'
-    }
+    from runtime_inventory import build_inventory
+    inventory = build_inventory(boot, replacements, native)
+    inventory['framework_revision'] = REVISION
     (boot / 'boot_inventory.json').write_text(json.dumps(inventory, indent=2) + '\n')
-    print(f'Private boot slice: {len(graph)} translated functions, {len(missing)} explicit unresolved boundaries')
+    print(f"Private boot slice: {len(inventory['translated_functions'])} translated functions, "
+          f"{len(inventory['boundaries'])} fatal boundaries")
 
 
 def main():

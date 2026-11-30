@@ -1,0 +1,2777 @@
+{
+  "schema": 1,
+  "boundaries": {
+    "bad_insn:140004d66": {
+      "reason": "The hardware AES branch is intentionally unsupported. Emulated CPUID leaf 1 clears ECX bit 25, selecting the existing software AES fallback; function-level reachability includes both branches.",
+      "evidence": "runtime/boot_adapter.c cpu_cpuid returns ECX=0 for leaf 1. Guest test/branch 140004ccf/140004cd5 gates the AES instruction at 140004d66 on ECX & 0x02000000.",
+      "allow_reachable": true
+    },
+    "bad_insn:140005071": {
+      "reason": "The hardware AES branch is intentionally unsupported. Emulated CPUID leaf 1 clears ECX bit 25, selecting the existing software AES fallback; function-level reachability includes both branches.",
+      "evidence": "runtime/boot_adapter.c cpu_cpuid returns ECX=0 for leaf 1. Guest test/branch 140004e6c/140004e72 gates the AES instruction at 140005071 on ECX & 0x02000000.",
+      "allow_reachable": true
+    },
+    "bad_insn:14000549f": {
+      "reason": "The hardware AES branch is intentionally unsupported. Emulated CPUID leaf 1 clears ECX bit 25, selecting the existing software AES fallback; function-level reachability includes both branches.",
+      "evidence": "runtime/boot_adapter.c cpu_cpuid returns ECX=0 for leaf 1. Guest test/branch 1400051be/1400051c9 gates the AES instruction at 14000549f on ECX & 0x02000000.",
+      "allow_reachable": true
+    },
+    "bad_insn:140010cb7": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 140010cb7 in indexed function 140010ca0; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:140011861": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 140011861 in indexed function 140011350; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:1400171f7": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 1400171f7 in indexed function 1400171e0; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:14001e0b3": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 14001e0b3 in indexed function 14001c550; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:14004fda7": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 14004fda7 in indexed function 14004fd90; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:140050db8": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 140050db8 in indexed function 14004fdb0; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:140057b3a": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 140057b3a in indexed function 140055d10; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_insn:14007520b": {
+      "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
+      "evidence": "Original INT3 at 14007520b in indexed function 140075090; prepare/translate.cpp preserves its fail-stop behavior.",
+      "allow_reachable": true
+    },
+    "bad_jump:14001115f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14001115f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140011161",
+        "140011198",
+        "1400111a8",
+        "14001120a",
+        "14001121a",
+        "14001124f"
+      ]
+    },
+    "bad_jump:140011ce7": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140011ce7 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140011ce9",
+        "140011d52",
+        "140011d56",
+        "140011d5d",
+        "140011d64",
+        "140011d6b",
+        "140011d72",
+        "140011d93"
+      ]
+    },
+    "bad_jump:140011f0e": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140011f0e lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140011f10",
+        "140011fb4",
+        "140011fc5",
+        "140011fd5",
+        "140011fe5",
+        "140011ff5",
+        "140012005",
+        "14001203b"
+      ]
+    },
+    "bad_jump:140012074": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140012074 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140012076",
+        "1400120f6",
+        "1400120fa",
+        "140012101",
+        "140012108",
+        "14001210f",
+        "140012116",
+        "140012137"
+      ]
+    },
+    "bad_jump:1400123ae": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400123ae lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400123b0",
+        "14001245b",
+        "140012468",
+        "140012475",
+        "140012482",
+        "14001248f",
+        "14001249c",
+        "1400124c6"
+      ]
+    },
+    "bad_jump:140012505": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140012505 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140012507",
+        "14001256a",
+        "14001256e",
+        "140012575",
+        "14001257c",
+        "140012583",
+        "14001258a",
+        "1400125ab"
+      ]
+    },
+    "bad_jump:140012bff": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140012bff lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140012c01",
+        "140012c38",
+        "140012c4c",
+        "140012c5f",
+        "140012c73",
+        "140012c87",
+        "140012c9b",
+        "140012caf"
+      ]
+    },
+    "bad_jump:140012de0": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140012de0 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140012de2",
+        "140012e18",
+        "140012e2b",
+        "140012e3d",
+        "140012e50",
+        "140012e63",
+        "140012e76",
+        "140012e89"
+      ]
+    },
+    "bad_jump:140012fbe": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140012fbe lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140012fc0",
+        "140012ff1",
+        "14001300a",
+        "140013023",
+        "14001303c",
+        "140013058",
+        "140013071",
+        "14001308f"
+      ]
+    },
+    "bad_jump:1400131d3": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400131d3 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400131d5",
+        "1400131f8",
+        "14001320c",
+        "140013220",
+        "140013234",
+        "14001324b",
+        "14001325f",
+        "140013278"
+      ]
+    },
+    "bad_jump:1400133c3": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400133c3 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400133c5",
+        "1400133e7",
+        "1400133ff",
+        "140013417",
+        "14001342a",
+        "140013442",
+        "140013455",
+        "14001346f"
+      ]
+    },
+    "bad_jump:140013653": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140013653 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140013655",
+        "140013694",
+        "1400136d7",
+        "1400136e0",
+        "1400136e9"
+      ]
+    },
+    "bad_jump:1400172be": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400172be lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400172c0",
+        "1400172c6",
+        "1400172cc",
+        "1400172d2",
+        "1400172d8",
+        "1400172de",
+        "1400172e4",
+        "1400172ea",
+        "1400172f0",
+        "1400172f6",
+        "1400172fa"
+      ]
+    },
+    "bad_jump:14001af65": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14001af65 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14001af67",
+        "14001afa8",
+        "14001b437",
+        "14001b447",
+        "14001b457",
+        "14001b467"
+      ]
+    },
+    "bad_jump:14001bc66": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14001bc66 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14001bc68",
+        "14001bcc5",
+        "14001bccc",
+        "14001be4d"
+      ]
+    },
+    "bad_jump:14001d629": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14001d629 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14001d62b",
+        "14001d6c0",
+        "14001d7e0",
+        "14001d870",
+        "14001d8be"
+      ]
+    },
+    "bad_jump:14001f698": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14001f698 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14001f69a",
+        "14001f6df",
+        "14001f75e",
+        "14001f7a1",
+        "14001f7be"
+      ]
+    },
+    "bad_jump:140024add": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140024add lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140024adf",
+        "140024c92",
+        "140024c99",
+        "140024ca0",
+        "140024ca7",
+        "140024cae",
+        "140024cb5",
+        "140024cd0"
+      ]
+    },
+    "bad_jump:140024ddf": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140024ddf lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140024de1",
+        "140024e0f",
+        "140024e3d",
+        "140024e6b",
+        "140024e99",
+        "140024ec7",
+        "140024ef5",
+        "140024f23",
+        "140024f51",
+        "140024f7f",
+        "140024fad",
+        "140024fdb",
+        "140025009",
+        "140025037",
+        "140025065",
+        "140025093",
+        "1400250c1",
+        "1400251e5",
+        "140025231",
+        "14002525f",
+        "14002528d",
+        "1400252bb",
+        "1400252e9",
+        "140025317",
+        "140025345",
+        "140025373",
+        "1400253a1",
+        "1400253cf",
+        "1400253fd",
+        "14002542b",
+        "140025459",
+        "140025487",
+        "1400254b5",
+        "1400254e3",
+        "140025511",
+        "14002554c",
+        "14002557d",
+        "140025599",
+        "1400255d2",
+        "140025600",
+        "14002562e",
+        "14002565c",
+        "14002568a",
+        "1400256b8",
+        "1400256e6",
+        "140025714",
+        "140025742",
+        "140025770",
+        "1400257e6",
+        "140025814",
+        "140025842",
+        "140025870",
+        "14002589e",
+        "1400258cc",
+        "1400258fa",
+        "140025928",
+        "140025956",
+        "140025984",
+        "1400259c2",
+        "140025a07",
+        "140025a42",
+        "140025a70",
+        "140025a9e",
+        "140025af0",
+        "140025b1e",
+        "140025b33",
+        "140025b61",
+        "140025b8f",
+        "140025bbd",
+        "140025beb",
+        "140025c19",
+        "140025c47",
+        "140025c75",
+        "140025ca3",
+        "140025cd1",
+        "140025cff",
+        "140025d2b",
+        "140025d59",
+        "140025d87",
+        "140025db5",
+        "140025de3",
+        "140025e11",
+        "140025e3f",
+        "140025e6d",
+        "140025e9b",
+        "140025ec9",
+        "140025ef7",
+        "140025f25",
+        "140025f53",
+        "140025f81",
+        "140025fd0",
+        "140025ffe",
+        "14002602c",
+        "14002605a",
+        "14002606d",
+        "14002609b",
+        "1400260c9",
+        "140026113",
+        "140026141",
+        "14002616f",
+        "14002619d",
+        "1400261cb",
+        "1400261f9",
+        "140026227",
+        "140026255",
+        "140026283",
+        "140026294",
+        "1400262c2",
+        "1400262f0",
+        "14002631e",
+        "14002634c",
+        "140026370",
+        "14002639e",
+        "1400263cc",
+        "1400263fa",
+        "140026428",
+        "140026456",
+        "140026484",
+        "1400264b2",
+        "1400264e0",
+        "14002650e",
+        "14002653c",
+        "14002656a",
+        "140026598",
+        "1400265ab",
+        "1400265d9",
+        "140026607",
+        "140026635",
+        "140026663",
+        "140026691",
+        "1400266bf",
+        "1400266dd",
+        "14002670b",
+        "140026739",
+        "140026767",
+        "140026795",
+        "1400267c3",
+        "1400267d4",
+        "140026802",
+        "140026830",
+        "14002686e",
+        "14002689c",
+        "1400268ca",
+        "1400268f8",
+        "140026926",
+        "140026937",
+        "140026965",
+        "140026993",
+        "1400269c1",
+        "1400269ef",
+        "140026a1d",
+        "140026a4b",
+        "140026a79",
+        "140026aa2",
+        "140026ad0",
+        "140026afe",
+        "140026b2c",
+        "140026b5a",
+        "140026b88",
+        "140026bb6",
+        "140026be4",
+        "140026c12"
+      ]
+    },
+    "bad_jump:140027f88": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140027f88 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140027f8a",
+        "1400280fb",
+        "1400283b9",
+        "1400283ca",
+        "1400283d8",
+        "140028405",
+        "140028423",
+        "140028449",
+        "14002846f",
+        "140028495",
+        "1400284bb",
+        "1400284e1",
+        "14002854f"
+      ]
+    },
+    "bad_jump:140027fc4": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140027fc4 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140027fc6",
+        "14002808f",
+        "1400280fb",
+        "1400281db",
+        "140028245",
+        "140028292",
+        "14002829f",
+        "1400282ac",
+        "1400282e4",
+        "140028300",
+        "14002835b",
+        "140028377",
+        "1400283ac",
+        "14002854f"
+      ]
+    },
+    "bad_jump:14002801a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002801a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002801c",
+        "14002808f",
+        "140028146",
+        "140028164",
+        "140028198",
+        "14002854f"
+      ]
+    },
+    "bad_jump:140028e0f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140028e0f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140028e11",
+        "140028ff6",
+        "140029057",
+        "14002908b",
+        "1400291dc"
+      ]
+    },
+    "bad_jump:140029a03": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140029a03 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140029a05",
+        "140029a0c",
+        "140029a13",
+        "140029a7d"
+      ]
+    },
+    "bad_jump:14002a46a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a46a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a46c",
+        "14002a503",
+        "14002a51a",
+        "14002a52a"
+      ]
+    },
+    "bad_jump:14002a493": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a493 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a495",
+        "14002a4a2",
+        "14002a4d1",
+        "14002a50c",
+        "14002a51a",
+        "14002a52a"
+      ]
+    },
+    "bad_jump:14002a4c8": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a4c8 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a4d1",
+        "14002a4e1",
+        "14002a503",
+        "14002a51a",
+        "14002a51c",
+        "14002a52a"
+      ]
+    },
+    "bad_jump:14002a4df": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a4df lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a4e1",
+        "14002a513",
+        "14002a52a"
+      ]
+    },
+    "bad_jump:14002a5cb": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a5cb lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a5cd",
+        "14002a5e1",
+        "14002a613"
+      ]
+    },
+    "bad_jump:14002a6ca": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a6ca lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a6cc",
+        "14002a6e0",
+        "14002a711"
+      ]
+    },
+    "bad_jump:14002a814": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a814 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002a816",
+        "14002a87c",
+        "14002a8e2",
+        "14002a948"
+      ]
+    },
+    "bad_jump:14002a87a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a87a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002b089",
+        "14002b098",
+        "14002b0a8"
+      ]
+    },
+    "bad_jump:14002a8e0": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a8e0 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002b089",
+        "14002b098",
+        "14002b0a8"
+      ]
+    },
+    "bad_jump:14002a946": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a946 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002b089",
+        "14002b098",
+        "14002b0a8"
+      ]
+    },
+    "bad_jump:14002a9bb": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002a9bb lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002b089",
+        "14002b098",
+        "14002b0a8"
+      ]
+    },
+    "bad_jump:14002ad9f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002ad9f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002ada1",
+        "14002adad",
+        "14002addf"
+      ]
+    },
+    "bad_jump:14002ae5b": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002ae5b lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002ae5d",
+        "14002af2d",
+        "14002af53",
+        "14002afbc"
+      ]
+    },
+    "bad_jump:14002b342": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002b342 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002b089",
+        "14002b098",
+        "14002b0a8"
+      ]
+    },
+    "bad_jump:14002efde": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14002efde lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14002efe0",
+        "14002efe5",
+        "14002f00f",
+        "14002f014"
+      ]
+    },
+    "bad_jump:140036f0f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140036f0f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140036f11",
+        "140036f37",
+        "140036f6b",
+        "140036f7b"
+      ]
+    },
+    "bad_jump:14003b711": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14003b711 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14003b660",
+        "14003b67e",
+        "14003b713",
+        "14003b720",
+        "14003b72b"
+      ]
+    },
+    "bad_jump:14003c5e6": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14003c5e6 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14003c0cc",
+        "14003c207",
+        "14003c5e8",
+        "14003c710",
+        "14003c76d",
+        "14003c78f",
+        "14003cac1",
+        "14003cb83",
+        "14003cc8b",
+        "14003ccd8",
+        "14003cd0f",
+        "14003cd66",
+        "14003cf52",
+        "14003cffc",
+        "14003d0db",
+        "14003d251",
+        "14003d260"
+      ]
+    },
+    "bad_jump:14004578a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004578a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004578c",
+        "140045799",
+        "1400457c2",
+        "14004587c",
+        "140045a1e"
+      ]
+    },
+    "bad_jump:140045d68": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140045d68 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140045bc2",
+        "140045d6a",
+        "140045dbe",
+        "140045e38",
+        "140045f2e"
+      ]
+    },
+    "bad_jump:140046b70": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140046b70 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140046b72",
+        "140046bbe",
+        "140046c04",
+        "140046c17",
+        "140046c35",
+        "140046cae",
+        "140046d1c",
+        "140046eb3",
+        "140046ebe",
+        "140046f60",
+        "140046f6b",
+        "140046ff6",
+        "14004703c",
+        "140047047",
+        "1400471e1"
+      ]
+    },
+    "bad_jump:140048345": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140048345 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140048347",
+        "14004851b",
+        "14004855b",
+        "140048594",
+        "1400486cc"
+      ]
+    },
+    "bad_jump:14004a3cf": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004a3cf lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004a3d1",
+        "14004a52d",
+        "14004a54c",
+        "14004a5e0"
+      ]
+    },
+    "bad_jump:14004bccb": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004bccb lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004bccd",
+        "14004bd3a",
+        "14004bd80",
+        "14004be20",
+        "14004be4c",
+        "14004be6e"
+      ]
+    },
+    "bad_jump:14004c677": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004c677 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004c5d1",
+        "14004c679",
+        "14004c692"
+      ]
+    },
+    "bad_jump:14004ccfc": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004ccfc lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004cc24",
+        "14004ccfe",
+        "14004cd88",
+        "14004cd9e",
+        "14004ce66",
+        "14004cf1e"
+      ]
+    },
+    "bad_jump:14004d54b": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004d54b lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004beb5",
+        "14004d54d",
+        "14004d569",
+        "14004d5a6",
+        "14004d5e8",
+        "14004d63f",
+        "14004d654",
+        "14004d668",
+        "14004d6a7"
+      ]
+    },
+    "bad_jump:14004e2d1": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14004e2d1 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14004e2d3",
+        "14004e36e",
+        "14004e3b9",
+        "14004e3d1",
+        "14004e402"
+      ]
+    },
+    "bad_jump:140050962": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140050962 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140050964",
+        "140050c42",
+        "140050c57",
+        "140050c6a",
+        "140050c6f",
+        "140050d2f"
+      ]
+    },
+    "bad_jump:140051f4f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140051f4f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140051f51",
+        "140051fa7",
+        "140051fae",
+        "140051fb9",
+        "140051fbe",
+        "140051fc7"
+      ]
+    },
+    "bad_jump:140052883": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140052883 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140052885",
+        "140052a61",
+        "140052c18",
+        "140052dc9",
+        "140052f79",
+        "14005312e",
+        "1400532e1",
+        "140053475",
+        "14005360e",
+        "1400537a9",
+        "140053942",
+        "140053ad4",
+        "140053c76",
+        "140053e0f",
+        "140053f9c",
+        "140054133",
+        "1400542cf",
+        "14005446f",
+        "140054604",
+        "140054797",
+        "140054929",
+        "140054ac5",
+        "140054c6b",
+        "140054e0b",
+        "140054fa8",
+        "14005513d",
+        "1400552dd",
+        "14005546a",
+        "140055603",
+        "140055798",
+        "140055937",
+        "140055acb"
+      ]
+    },
+    "bad_jump:140064229": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140064229 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14006422b",
+        "14006423a",
+        "140064249",
+        "140064270",
+        "14006427f",
+        "1400642a7",
+        "1400642b6",
+        "1400642c5",
+        "1400642d4",
+        "1400642e3",
+        "1400642f2",
+        "140064321"
+      ]
+    },
+    "bad_jump:140066a61": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140066a61 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140066a63",
+        "140066b49",
+        "140066b56",
+        "140066b83",
+        "140066bd6",
+        "140066cc8",
+        "140066d25",
+        "140066eff",
+        "140066f3e",
+        "140067066",
+        "1400670c5",
+        "140067196",
+        "140067692"
+      ]
+    },
+    "bad_jump:140073255": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140073255 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140073257",
+        "140073295",
+        "1400732d8",
+        "140073319"
+      ]
+    },
+    "bad_jump:14007d41b": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14007d41b lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14007d41d",
+        "14007d46e",
+        "14007d9a6",
+        "14007d9b3"
+      ]
+    },
+    "bad_jump:14007d45a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14007d45a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14007d45c",
+        "14007d46e",
+        "14007d982",
+        "14007d9a6",
+        "14007d9b3"
+      ]
+    },
+    "bad_jump:140080609": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140080609 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14008060b",
+        "140080614",
+        "140080686",
+        "14008068f"
+      ]
+    },
+    "bad_jump:140080821": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140080821 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140080823",
+        "14008082b",
+        "140080890",
+        "140080898"
+      ]
+    },
+    "bad_jump:1400809f3": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400809f3 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400809f5",
+        "1400809fd",
+        "140080a62",
+        "140080a6a"
+      ]
+    },
+    "bad_jump:14008660f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14008660f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400865b0",
+        "140086611",
+        "1400866bb",
+        "140086712",
+        "1400867fb",
+        "1400868bf",
+        "140086926",
+        "140086947",
+        "140086968",
+        "140086989",
+        "1400869aa",
+        "1400869cb",
+        "1400869ec"
+      ]
+    },
+    "bad_jump:14008722e": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14008722e lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400871d0",
+        "140087230",
+        "14008724a",
+        "1400872a9",
+        "1400873c3",
+        "1400873e1",
+        "140087449",
+        "140087473",
+        "14008749d",
+        "1400874c7",
+        "1400874f1",
+        "14008751b",
+        "140087545"
+      ]
+    },
+    "bad_jump:140088570": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140088570 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140088550",
+        "140088572",
+        "14008857e"
+      ]
+    },
+    "bad_jump:140088640": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 140088640 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "140088642",
+        "140088925",
+        "140088952",
+        "140088a35",
+        "140088a62",
+        "140088b18",
+        "140088b45"
+      ]
+    },
+    "bad_jump:14008867a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14008867a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14008867c",
+        "140088b72",
+        "140088ee5",
+        "14008924f",
+        "1400896e8",
+        "140089eee",
+        "14008a2a9"
+      ]
+    },
+    "bad_jump:14009a716": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14009a716 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14009a718",
+        "14009a751",
+        "14009a785",
+        "14009a7b4"
+      ]
+    },
+    "bad_jump:14009a9b3": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14009a9b3 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14009a9b5",
+        "14009a9c3",
+        "14009a9f6",
+        "14009aa81"
+      ]
+    },
+    "bad_jump:14009f521": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 14009f521 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "14009f523",
+        "14009f597",
+        "14009f5da",
+        "14009f793",
+        "14009f96a",
+        "14009fbcf",
+        "14009fe4d",
+        "1400a0007"
+      ]
+    },
+    "bad_jump:1400a0788": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a0788 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a06a1",
+        "1400a078a",
+        "1400a07eb",
+        "1400a0873",
+        "1400a08cd",
+        "1400a0927"
+      ]
+    },
+    "bad_jump:1400a0ef6": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a0ef6 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a0ef8",
+        "1400a0f73",
+        "1400a0f99",
+        "1400a0fc4",
+        "1400a0fe9",
+        "1400a101d",
+        "1400a105c",
+        "1400a10bb",
+        "1400a1176"
+      ]
+    },
+    "bad_jump:1400a1e94": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a1e94 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a1e96",
+        "1400a1ee0",
+        "1400a1ef1",
+        "1400a1f35",
+        "1400a209d",
+        "1400a23bc",
+        "1400a24ae",
+        "1400a24bc",
+        "1400a2537",
+        "1400a2592",
+        "1400a2659",
+        "1400a2679"
+      ]
+    },
+    "bad_jump:1400a2be0": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a2be0 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a2be2",
+        "1400a2bf7",
+        "1400a2c4d",
+        "1400a2cbc",
+        "1400a2ce8",
+        "1400a2d65",
+        "1400a2d92",
+        "1400a2df0"
+      ]
+    },
+    "bad_jump:1400a4ef7": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a4ef7 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a4ef9",
+        "1400a4f6b",
+        "1400a4f72",
+        "1400a4f7e"
+      ]
+    },
+    "bad_jump:1400a4fd6": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a4fd6 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a4fd8",
+        "1400a5017",
+        "1400a5026",
+        "1400a502d"
+      ]
+    },
+    "bad_jump:1400a5083": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a5083 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a5085",
+        "1400a509e",
+        "1400a50aa",
+        "1400a50b1"
+      ]
+    },
+    "bad_jump:1400a515c": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a515c lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a515e",
+        "1400a51c1",
+        "1400a51d4",
+        "1400a51ea"
+      ]
+    },
+    "bad_jump:1400a5ac8": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a5ac8 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a5aca",
+        "1400a5ae0",
+        "1400a5af0",
+        "1400a5b00",
+        "1400a5b75",
+        "1400a5bfb"
+      ]
+    },
+    "bad_jump:1400a5b83": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a5b83 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a5a36",
+        "1400a5b85",
+        "1400a5c0b",
+        "1400a5c1a"
+      ]
+    },
+    "bad_jump:1400a617d": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a617d lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a617f",
+        "1400a6188",
+        "1400a61a2",
+        "1400a62f0"
+      ]
+    },
+    "bad_jump:1400a65be": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a65be lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a65c0",
+        "1400a6620",
+        "1400a6657",
+        "1400a6822",
+        "1400a6927"
+      ]
+    },
+    "bad_jump:1400a869c": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a869c lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a869e",
+        "1400a8741",
+        "1400a8770",
+        "1400a879e",
+        "1400a89a4"
+      ]
+    },
+    "bad_jump:1400a8b4f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a8b4f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a8b51",
+        "1400a8b63",
+        "1400a8b75",
+        "1400a8cb0"
+      ]
+    },
+    "bad_jump:1400a9827": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400a9827 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400a9829",
+        "1400a98ff",
+        "1400a9991",
+        "1400a99fe",
+        "1400a9a9f",
+        "1400a9c55",
+        "1400a9dac",
+        "1400a9e18",
+        "1400a9e46",
+        "1400a9e79",
+        "1400a9fc1"
+      ]
+    },
+    "bad_jump:1400abd5a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400abd5a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400abc90",
+        "1400abd1c",
+        "1400abd5c",
+        "1400abd70"
+      ]
+    },
+    "bad_jump:1400acc6b": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400acc6b lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400acc6d",
+        "1400accd1",
+        "1400acd06",
+        "1400acd24",
+        "1400acd31",
+        "1400acd6a"
+      ]
+    },
+    "bad_jump:1400ad745": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400ad745 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400ad747",
+        "1400ad776",
+        "1400ad798"
+      ]
+    },
+    "bad_jump:1400adf8a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400adf8a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400adf8c",
+        "1400ae06a",
+        "1400ae1f7",
+        "1400ae286",
+        "1400ae322",
+        "1400ae5db",
+        "1400ae621",
+        "1400ae688",
+        "1400ae73d"
+      ]
+    },
+    "bad_jump:1400b09ab": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b09ab lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b09ad",
+        "1400b0a4b",
+        "1400b0a99",
+        "1400b0b6c",
+        "1400b0b7c",
+        "1400b0bb8",
+        "1400b0be6",
+        "1400b0bf7"
+      ]
+    },
+    "bad_jump:1400b15f7": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b15f7 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b15f9",
+        "1400b168c",
+        "1400b16f0",
+        "1400b1741"
+      ]
+    },
+    "bad_jump:1400b17db": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b17db lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b17dd",
+        "1400b17e8",
+        "1400b180f",
+        "1400b1816",
+        "1400b181d",
+        "1400b1826"
+      ]
+    },
+    "bad_jump:1400b75b1": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b75b1 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b75b3",
+        "1400b76a6",
+        "1400b79ab",
+        "1400b7b35",
+        "1400b7d41"
+      ]
+    },
+    "bad_jump:1400b93d4": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b93d4 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b93d6",
+        "1400b93db",
+        "1400b9525",
+        "1400b958c",
+        "1400b95b0"
+      ]
+    },
+    "bad_jump:1400b9447": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b9447 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b9449",
+        "1400b95bd",
+        "1400b9846",
+        "1400b98d7",
+        "1400b98eb",
+        "1400b996d",
+        "1400b99bb",
+        "1400b9aa3"
+      ]
+    },
+    "bad_jump:1400b9f74": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400b9f74 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400b9f76",
+        "1400ba055",
+        "1400ba061",
+        "1400ba0a8"
+      ]
+    },
+    "bad_jump:1400ba811": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400ba811 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400ba813",
+        "1400ba83c",
+        "1400ba84b",
+        "1400ba85a",
+        "1400ba869",
+        "1400ba876"
+      ]
+    },
+    "bad_jump:1400baa67": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400baa67 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400baa69",
+        "1400baac1",
+        "1400bab8d",
+        "1400baba6",
+        "1400babd3"
+      ]
+    },
+    "bad_jump:1400bcf17": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400bcf17 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400bcf19",
+        "1400bcfcd",
+        "1400bd449",
+        "1400bd45a",
+        "1400bd833"
+      ]
+    },
+    "bad_jump:1400be459": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400be459 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400be45b",
+        "1400be4ad",
+        "1400be4e7",
+        "1400be50e"
+      ]
+    },
+    "bad_jump:1400be488": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400be488 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400be48a",
+        "1400be518",
+        "1400be543",
+        "1400be582"
+      ]
+    },
+    "bad_jump:1400be9ad": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400be9ad lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400be9af",
+        "1400be9fd",
+        "1400bea68",
+        "1400bea9a",
+        "1400beb08",
+        "1400beb15"
+      ]
+    },
+    "bad_jump:1400bfe81": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400bfe81 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400bfe83",
+        "1400bfed0",
+        "1400bfedd",
+        "1400bfeea",
+        "1400bfef7",
+        "1400bff04",
+        "1400bff14",
+        "1400bff1f"
+      ]
+    },
+    "bad_jump:1400c0155": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c0155 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c0157",
+        "1400c015b",
+        "1400c0163",
+        "1400c019a"
+      ]
+    },
+    "bad_jump:1400c1f7d": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c1f7d lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c1f7f",
+        "1400c25bf",
+        "1400c25fd",
+        "1400c2654",
+        "1400c26ab",
+        "1400c27f6"
+      ]
+    },
+    "bad_jump:1400c1fde": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c1fde lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c1fe0",
+        "1400c27b5",
+        "1400c27f6",
+        "1400c2831",
+        "1400c2888"
+      ]
+    },
+    "bad_jump:1400c4157": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c4157 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c4159",
+        "1400c4370",
+        "1400c43b3",
+        "1400c443f"
+      ]
+    },
+    "bad_jump:1400c4824": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c4824 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c4826",
+        "1400c4869",
+        "1400c4af2",
+        "1400c4b6b",
+        "1400c4bab"
+      ]
+    },
+    "bad_jump:1400c61c0": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c61c0 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c61c2",
+        "1400c61e2",
+        "1400c62e5",
+        "1400c632f"
+      ]
+    },
+    "bad_jump:1400c75b5": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c75b5 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c75b7",
+        "1400c7695",
+        "1400c770b",
+        "1400c773c"
+      ]
+    },
+    "bad_jump:1400c795e": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c795e lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c7960",
+        "1400c7969",
+        "1400c79ef",
+        "1400c7a10"
+      ]
+    },
+    "bad_jump:1400c8bd6": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c8bd6 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c8bd8",
+        "1400c8c1b",
+        "1400c8caa",
+        "1400c8d2d",
+        "1400c8dbf",
+        "1400c8e53"
+      ]
+    },
+    "bad_jump:1400c944c": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400c944c lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400c944e",
+        "1400c9455",
+        "1400c948a",
+        "1400c953a",
+        "1400c953f"
+      ]
+    },
+    "bad_jump:1400ca8f9": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400ca8f9 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400ca8fb",
+        "1400ca92a",
+        "1400ca95e",
+        "1400ca98c",
+        "1400ca9c5"
+      ]
+    },
+    "bad_jump:1400cf1f7": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400cf1f7 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400cf1f9",
+        "1400cf215",
+        "1400cf27f",
+        "1400cf2d2",
+        "1400cf33f",
+        "1400cf418"
+      ]
+    },
+    "bad_jump:1400cf613": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400cf613 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400cf615",
+        "1400cf654",
+        "1400cf6aa",
+        "1400cf6da",
+        "1400cf7a0",
+        "1400cf97e",
+        "1400cf9c9",
+        "1400cfa5b",
+        "1400cfb2c"
+      ]
+    },
+    "bad_jump:1400d087f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400d087f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400d0881",
+        "1400d0941",
+        "1400d0952",
+        "1400d095c",
+        "1400d09c4",
+        "1400d09de",
+        "1400d09f6",
+        "1400d09fb"
+      ]
+    },
+    "bad_jump:1400d259a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400d259a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400d259c",
+        "1400d2663",
+        "1400d26f8",
+        "1400d2869",
+        "1400d2a28",
+        "1400d2bcc",
+        "1400d2ce5",
+        "1400d2e5d",
+        "1400d3095"
+      ]
+    },
+    "bad_jump:1400d4932": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400d4932 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400d4934",
+        "1400d49af",
+        "1400d4a0b",
+        "1400d4a83",
+        "1400d4aa3",
+        "1400d4ae3",
+        "1400d4aff"
+      ]
+    },
+    "bad_jump:1400d4d45": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400d4d45 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400d499f",
+        "1400d4a8d",
+        "1400d4aec",
+        "1400d4d47"
+      ]
+    },
+    "bad_jump:1400d7dfd": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400d7dfd lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400d7dff",
+        "1400d7ead",
+        "1400d7ee0",
+        "1400d7f6a",
+        "1400d8057"
+      ]
+    },
+    "bad_jump:1400d9282": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400d9282 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400d9284",
+        "1400d928e",
+        "1400d92a5",
+        "1400d9626"
+      ]
+    },
+    "bad_jump:1400e07de": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400e07de lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400e07e0",
+        "1400e0813",
+        "1400e0908",
+        "1400e0a37"
+      ]
+    },
+    "bad_jump:1400e2b30": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400e2b30 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400e2b32",
+        "1400e2b3a",
+        "1400e2b42",
+        "1400e2b90",
+        "1400e2b93"
+      ]
+    },
+    "bad_jump:1400e47e7": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400e47e7 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400e47e9",
+        "1400e481d",
+        "1400e4860",
+        "1400e48ac"
+      ]
+    },
+    "bad_jump:1400e4b82": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400e4b82 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400e4b84",
+        "1400e4baf",
+        "1400e4bdb",
+        "1400e4be2"
+      ]
+    },
+    "bad_jump:1400e6c04": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400e6c04 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400e6c06",
+        "1400e6c25",
+        "1400e6c82",
+        "1400e6c9a"
+      ]
+    },
+    "bad_jump:1400e87ad": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400e87ad lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400e87af",
+        "1400e882b",
+        "1400e89a7",
+        "1400e8ac9",
+        "1400e8bdd",
+        "1400e8cef"
+      ]
+    },
+    "bad_jump:1400eecad": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400eecad lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400eecaf",
+        "1400eecb5",
+        "1400eecd0",
+        "1400eeceb"
+      ]
+    },
+    "bad_jump:1400eef01": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400eef01 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400eef03",
+        "1400eef18",
+        "1400eef52",
+        "1400eef80",
+        "1400eefa8",
+        "1400ef00d"
+      ]
+    },
+    "bad_jump:1400ef6ed": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400ef6ed lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400ef6ef",
+        "1400ef740",
+        "1400ef7b0",
+        "1400ef7f0"
+      ]
+    },
+    "bad_jump:1400efa9a": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400efa9a lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400efa9c",
+        "1400efac8",
+        "1400efba4",
+        "1400efc53",
+        "1400efd0e"
+      ]
+    },
+    "bad_jump:1400f1290": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400f1290 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400f1292",
+        "1400f1336",
+        "1400f133a",
+        "1400f1341",
+        "1400f1348",
+        "1400f134f",
+        "1400f1356",
+        "1400f135d"
+      ]
+    },
+    "bad_jump:1400f143b": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400f143b lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400f143d",
+        "1400f1540",
+        "1400f1553",
+        "1400f1566",
+        "1400f1579",
+        "1400f158c",
+        "1400f1593",
+        "1400f15a6"
+      ]
+    },
+    "bad_jump:1400f38c3": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400f38c3 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400f38c5",
+        "1400f399d",
+        "1400f39ba",
+        "1400f3a34"
+      ]
+    },
+    "bad_jump:1400f613c": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400f613c lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400f613e",
+        "1400f616f",
+        "1400f619e",
+        "1400f61d4",
+        "1400f621e",
+        "1400f6247",
+        "1400f62b3",
+        "1400f6337",
+        "1400f653c"
+      ]
+    },
+    "bad_jump:1400fa67d": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400fa67d lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400fa67f",
+        "1400fa6a1",
+        "1400fa6bd",
+        "1400fa6df",
+        "1400fa6f0",
+        "1400fa70d",
+        "1400fa721",
+        "1400fa732",
+        "1400fa75a",
+        "1400fa76e",
+        "1400fa785",
+        "1400fb19f",
+        "1400fb1f7"
+      ]
+    },
+    "bad_jump:1400fe6c4": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400fe6c4 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400fe6c6",
+        "1400fe6d3",
+        "1400fe70a",
+        "1400fe755",
+        "1400fe811"
+      ]
+    },
+    "bad_jump:1400fe9c1": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400fe9c1 lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400fe9c3",
+        "1400fea06"
+      ]
+    },
+    "bad_jump:1400ff22f": {
+      "reason": "Keep the fail-stop default for targets outside this indexed jump table.",
+      "evidence": "prepare/translation/metadata.txt: jump 1400ff22f lists the supported destinations; prepare/translate.cpp emits the switch default.",
+      "allow_reachable": true,
+      "targets": [
+        "1400ff200",
+        "1400ff20c",
+        "1400ff231",
+        "1400ff250",
+        "1400ff2f9"
+      ]
+    },
+    "intentional_fatal:140105500": {
+      "reason": "Native replacement deliberately terminates on a CRT exception or termination request.",
+      "evidence": "patches/game_functions.json intentional_fatal_replacements; runtime/boot_crt.c runtime_failure.",
+      "allow_reachable": true
+    },
+    "intentional_fatal:140105540": {
+      "reason": "Native replacement deliberately terminates on a CRT exception or termination request.",
+      "evidence": "patches/game_functions.json intentional_fatal_replacements; runtime/boot_crt.c runtime_failure.",
+      "allow_reachable": true
+    },
+    "intentional_fatal:140128b10": {
+      "reason": "Native replacement deliberately terminates on a CRT exception or termination request.",
+      "evidence": "patches/game_functions.json intentional_fatal_replacements; runtime/boot_crt.c runtime_failure.",
+      "allow_reachable": true
+    },
+    "missing_function:140105e70": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013830. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140013830"
+      ]
+    },
+    "missing_function:140105f20": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000fc50, 1400135a0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "14000fc50",
+        "1400135a0"
+      ]
+    },
+    "missing_function:140106010": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000fc50. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "14000fc50"
+      ]
+    },
+    "missing_function:1401060f0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013830. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140013830"
+      ]
+    },
+    "missing_function:140106190": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400139d0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "1400139d0"
+      ]
+    },
+    "missing_function:140106260": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140012860. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140012860"
+      ]
+    },
+    "missing_function:140106310": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400139a0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "1400139a0"
+      ]
+    },
+    "missing_function:140106460": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400127c0, 140012860, 1400135a0, 140013830, 1400139d0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "1400127c0",
+        "140012860",
+        "1400135a0",
+        "140013830",
+        "1400139d0"
+      ]
+    },
+    "missing_function:140106980": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000f930. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "14000f930"
+      ]
+    },
+    "missing_function:140106a40": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000f930. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "14000f930"
+      ]
+    },
+    "missing_function:140116ea0": {
+      "reason": "Original UTF-16 substring search used by Windows device/backend discovery is outside the current root/native closure; it is not treated as an implemented runtime function.",
+      "evidence": "Supported executable 140116ea0 searches 16-bit strings with scalar/SSE paths; its sole translated caller is 1400170b0.",
+      "callers": [
+        "1400170b0"
+      ]
+    },
+    "missing_function:140117ac0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010bc0, 140015750. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140010bc0",
+        "140015750"
+      ]
+    },
+    "missing_function:140117bd4": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010b40. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140010b40"
+      ]
+    },
+    "missing_function:140120b4c": {
+      "reason": "Original MSVC assertion handler is retained only by original Windows backend callers; it remains a fatal unsupported boundary.",
+      "evidence": "Supported executable 140120b4c calls _set_error_mode and ends in an INT3 assertion path. Current callers: 140005b20, 140006b40, 140006d50, 14000ae70, 14000b700, 14000ba10, 14000bb70, 14000c260, 14000c510, 14000e6b0, 14000ea20, 14000ebf0.",
+      "callers": [
+        "140005b20",
+        "140006b40",
+        "140006d50",
+        "14000ae70",
+        "14000b700",
+        "14000ba10",
+        "14000bb70",
+        "14000c260",
+        "14000c510",
+        "14000e6b0",
+        "14000ea20",
+        "14000ebf0"
+      ]
+    },
+    "missing_function:14013b480": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016ce0, 140016da0, 140016ee0, 140016f80. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140016ce0",
+        "140016da0",
+        "140016ee0",
+        "140016f80"
+      ]
+    },
+    "missing_function:14013b490": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400170b0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "1400170b0"
+      ]
+    },
+    "missing_function:14013b4a0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400139d0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "1400139d0"
+      ]
+    },
+    "missing_function:14013b4b0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140012860. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140012860"
+      ]
+    },
+    "missing_function:14013b4c0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000ffd0. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "14000ffd0"
+      ]
+    },
+    "missing_function:14013b4d0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140014470. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140014470"
+      ]
+    },
+    "missing_function:14013b4e0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140014470. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140014470"
+      ]
+    },
+    "missing_function:14013b4f0": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140014470. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140014470"
+      ]
+    },
+    "missing_function:14013b500": {
+      "reason": "Retained original Windows backend dependency has no implementation in the Linux runtime. It is outside the current root/native closure; data-dependent indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140017630. Native platform adapters bypass the original Windows backend; runtime/boot_adapter.c defines the Linux entry points.",
+      "callers": [
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_CloseHandle": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016da0, 140016f80, 140017630. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016da0",
+        "140016f80",
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_CreateEventA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140014470, 140017630. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140014470",
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_CreateFileW": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016da0, 140016f80. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016da0",
+        "140016f80"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_DebugBreak": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400159e0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "1400159e0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_DeleteFileW": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016ce0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016ce0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_FormatMessageA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010c20. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010c20"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetCurrentThreadId": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400112f0, 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "1400112f0",
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetFileAttributesW": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016ee0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016ee0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetLastError": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000f930, 14000ffd0, 1400112f0, 140011350, 140016ce0, 140016da0, 140016f80, 140017630. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000f930",
+        "14000ffd0",
+        "1400112f0",
+        "140011350",
+        "140016ce0",
+        "140016da0",
+        "140016f80",
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetLocalTime": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140017380. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140017380"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetLocaleInfoEx": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140017280. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140017280"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetModuleHandleA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_GetProcAddress": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000f930, 14000ffd0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000f930",
+        "14000ffd0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_LoadLibraryExA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000f930, 14000ffd0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000f930",
+        "14000ffd0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_MultiByteToWideChar": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140017420. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140017420"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_OutputDebugStringA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010b40. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010b40"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_OutputDebugStringW": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000fc00, 14000fc50. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000fc00",
+        "14000fc50"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_QueryPerformanceCounter": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010cc0, 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010cc0",
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_QueryPerformanceFrequency": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_ReadFile": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016da0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016da0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_SetThreadPriority": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_WaitForSingleObject": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013fa0, 1400162f0, 140017630. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140013fa0",
+        "1400162f0",
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_WriteFile": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016f80. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016f80"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_lstrcmpiW": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000fc00, 1400170b0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000fc00",
+        "1400170b0"
+      ]
+    },
+    "unresolved_import:I_kernel32_dll_lstrlenA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013db0, 140014470, 140015c00, 1400162f0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140013db0",
+        "140014470",
+        "140015c00",
+        "1400162f0"
+      ]
+    },
+    "unresolved_import:I_ole32_dll_CLSIDFromString": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000fc50. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000fc50"
+      ]
+    },
+    "unresolved_import:I_ole32_dll_CoCreateInstance": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000fc50, 140017630. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000fc50",
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_ole32_dll_CoInitializeEx": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140017200. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140017200"
+      ]
+    },
+    "unresolved_import:I_ole32_dll_CoTaskMemFree": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016ce0, 140016da0, 140016ee0, 140016f80. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016ce0",
+        "140016da0",
+        "140016ee0",
+        "140016f80"
+      ]
+    },
+    "unresolved_import:I_ole32_dll_CoUninitialize": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 14000ffd0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "14000ffd0"
+      ]
+    },
+    "unresolved_import:I_ole32_dll_CreateStreamOnHGlobal": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140017630. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140017630"
+      ]
+    },
+    "unresolved_import:I_shell32_dll_SHCreateDirectoryExW": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140016da0, 140016f80. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140016da0",
+        "140016f80"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamAPI_GetHSteamUser": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013d30, 140017600, 140017a20. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140013d30",
+        "140017600",
+        "140017a20"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamAPI_Init": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamAPI_RestartAppIfNecessary": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamAPI_RunCallbacks": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010cc0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010cc0"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamAPI_Shutdown": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamInternal_ContextInit": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400127c0, 140012860, 1400135a0, 140013830, 1400173e0, 140017420, 140017970, 1400179d0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "1400127c0",
+        "140012860",
+        "1400135a0",
+        "140013830",
+        "1400173e0",
+        "140017420",
+        "140017970",
+        "1400179d0"
+      ]
+    },
+    "unresolved_import:I_steam_api64_dll_SteamInternal_FindOrCreateUserInterface": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013d30, 1400175e0, 140017600, 140017a20. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140013d30",
+        "1400175e0",
+        "140017600",
+        "140017a20"
+      ]
+    },
+    "unresolved_import:I_user32_dll_AdjustWindowRect": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011140, 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011140",
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_AttachThreadInput": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400112f0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "1400112f0"
+      ]
+    },
+    "unresolved_import:I_user32_dll_CreateWindowExA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_DefWindowProcA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011140. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011140"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetCursorInfo": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetCursorPos": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013780. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140013780"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetForegroundWindow": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010cc0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010cc0"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetKeyboardState": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 1400139d0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "1400139d0"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetMonitorInfoA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetWindowLongA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010cc0, 140010f00, 140011140. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010cc0",
+        "140010f00",
+        "140011140"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetWindowPlacement": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_GetWindowRect": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010cc0. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010cc0"
+      ]
+    },
+    "unresolved_import:I_user32_dll_LoadCursorA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_LoadIconA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_MessageBoxA": {
+      "reason": "Windows modal error dialogs remain fail-stop boundaries. The initialization failure path can reach this import; displaying a replacement dialog is not implemented.",
+      "evidence": "Guest 140055d10 calls error-dialog helper 140010c70; MessageBoxA is also called by 14000ffd0 and 140011350. This exemption records unsupported error handling, not an unreachable-path claim.",
+      "callers": [
+        "14000ffd0",
+        "140010c70",
+        "140011350"
+      ],
+      "allow_reachable": true
+    },
+    "unresolved_import:I_user32_dll_MonitorFromWindow": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_PostQuitMessage": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011140. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011140"
+      ]
+    },
+    "unresolved_import:I_user32_dll_RegisterClassExA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_ScreenToClient": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140013780. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140013780"
+      ]
+    },
+    "unresolved_import:I_user32_dll_SetCursor": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_SetFocus": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00, 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00",
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_SetForegroundWindow": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00, 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00",
+        "140011350"
+      ]
+    },
+    "unresolved_import:I_user32_dll_SetWindowLongA": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_SetWindowPlacement": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_SetWindowPos": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_ShowCursor": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140010f00. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140010f00"
+      ]
+    },
+    "unresolved_import:I_user32_dll_ShowWindow": {
+      "reason": "Original Windows/Steam backend import is intentionally unsupported by the Linux runtime. No current root/native dependency reaches its callers; indirect reachability remains unproven.",
+      "evidence": "Current translated callers: 140011350. runtime/boot.cpp and runtime/boot_adapter.c publish native platform callbacks instead of the original backend.",
+      "callers": [
+        "140011350"
+      ]
+    }
+  }
+}

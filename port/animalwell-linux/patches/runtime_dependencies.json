@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "native_sources": {
+    "patches/game_replacements/recovered_environment.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_font_runtime.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_frame_update.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_geometry_leaves.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_particle_contacts.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_renderer.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_room_lookup.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_tile_rendering.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_vines.cpp": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_adapter.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_audio.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_crt.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_format.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_image.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_threads.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "runtime/boot_tls.c": {
+      "targets": [],
+      "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    }
+  },
+  "dispatch_sources": {
+    "runtime/boot_threads.c": "thread_entry",
+    "runtime/boot_crt.c": "sorting_callback",
+    "runtime/boot_adapter.c": "platform_or_exit_callback"
+  },
+  "callbacks": [
+    {
+      "function": "140006d50",
+      "target": "14000f900",
+      "kind": "sorting_callback",
+      "evidence": "Guest sorting_callback registration at 14000878d.",
+      "instruction": "14000878d",
+      "registration": "1401270c0"
+    },
+    {
+      "function": "140006d50",
+      "target": "14000f0b0",
+      "kind": "sorting_callback",
+      "evidence": "Guest sorting_callback registration at 140009415.",
+      "instruction": "140009415",
+      "registration": "1401270c0"
+    },
+    {
+      "function": "140011350",
+      "target": "140011870",
+      "kind": "thread_entry",
+      "evidence": "Guest thread_entry registration at 14001171d.",
+      "instruction": "14001171d",
+      "registration": "14011f080"
+    },
+    {
+      "function": "14001c550",
+      "target": "140062090",
+      "kind": "thread_entry",
+      "evidence": "Guest thread_entry registration at 14001dfe0.",
+      "instruction": "14001dfe0",
+      "registration": "14011f080"
+    },
+    {
+      "function": "14004fdb0",
+      "target": "140062090",
+      "kind": "thread_entry",
+      "evidence": "Guest thread_entry registration at 14005038c.",
+      "instruction": "14005038c",
+      "registration": "14011f080"
+    },
+    {
+      "function": "140055d10",
+      "target": "1400620b0",
+      "kind": "thread_entry",
+      "evidence": "Guest thread_entry registration at 140056077.",
+      "instruction": "140056077",
+      "registration": "14011f080"
+    },
+    {
+      "function": "140075090",
+      "target": "140062090",
+      "kind": "thread_entry",
+      "evidence": "Guest thread_entry registration at 14007518f.",
+      "instruction": "14007518f",
+      "registration": "14011f080"
+    },
+    {
+      "function": "1400118a0",
+      "target": "140010ca0",
+      "kind": "exit_callback",
+      "evidence": "Guest exit registration at 140011c48.",
+      "bypassed": true,
+      "reason": "runtime/boot_adapter.c explicitly skips the Windows backend teardown callback.",
+      "instruction": "140011c48",
+      "registration": "140104ef0"
+    },
+    {
+      "function": "1400178e0",
+      "target": "1400171e0",
+      "kind": "exit_callback",
+      "evidence": "Guest exit registration at 1400178fc.",
+      "instruction": "1400178fc",
+      "registration": "140104ef0"
+    },
+    {
+      "function": "1400620e0",
+      "target": "14004fd90",
+      "kind": "exit_callback",
+      "evidence": "Guest exit registration at 140062122.",
+      "instruction": "140062122",
+      "registration": "140104ef0"
+    }
+  ]
+}

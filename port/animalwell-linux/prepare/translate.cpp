@@ -1,4 +1,5 @@
 #include "assets.hpp"
+#include "translate.hpp"
 #include <capstone/capstone.h>
 
 #include <algorithm>
@@ -38,7 +39,8 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
                  uint64_t address, uint64_t end, const std::set<uint64_t>& functions,
                  const std::set<uint64_t>& special_calls,
                  const std::map<uint64_t, std::string>& imports,
-                 const std::map<uint64_t, std::vector<uint64_t>>& jumps) {
+                 const std::map<uint64_t, std::vector<uint64_t>>& jumps,
+                 bool instrument_flags = false) {
   if (!decoder.instruction || address < section.address || end <= address ||
       end - section.address > section.size)
     throw std::runtime_error("Invalid code range");
@@ -84,13 +86,8 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
     const auto* cursor = bytes.data() + section.offset + pc - section.address;
     auto remaining = static_cast<std::size_t>(end - pc);
     auto next = pc;
-    if (!cs_disasm_iter(decoder.handle, &cursor, &remaining, &next, decoder.instruction)) {
-      // The pinned index includes a jump table at this address.
-      if (address != 0x1400733b4 || pc != 0x1400733bd)
-        throw std::runtime_error("Cannot decode " + hex(pc));
-      operations.emplace(pc, "missing_func(c, 0x1400733bdull, 0x1400733b4ull); return;");
-      continue;
-    }
+    if (!cs_disasm_iter(decoder.handle, &cursor, &remaining, &next, decoder.instruction))
+      throw std::runtime_error("Cannot decode " + hex(pc));
     const auto& ins = *decoder.instruction;
     const auto& x86 = ins.detail->x86;
     const auto literal = [](uint64_t value) { return "0x" + hex(value) + "ull"; };
@@ -170,7 +167,8 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
                                 ? static_cast<unsigned>(X86_INS_CMPPS) : ins.id;
     switch (instruction_id) {
       case X86_INS_RET:
-        code = "c->rsp += " + std::to_string(8 + (x86.op_count ? x86.operands[0].imm : 0))
+        code = (instrument_flags ? std::string("fuzz_flags = (uint64_t)cf | ((uint64_t)pf << 2) | ((uint64_t)zf << 6) | ((uint64_t)sf << 7) | ((uint64_t)of << 11); ") : std::string())
+             + "c->rsp += " + std::to_string(8 + (x86.op_count ? x86.operands[0].imm : 0))
              + "; return;";
         operations.emplace(pc, code);
         continue;
@@ -272,15 +270,15 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
           code = write(dest, xmm(source) + lane);
         break;
       }
-      case X86_INS_XORPS:
-      case X86_INS_XORPD:
-      case X86_INS_PXOR:
       case X86_INS_ANDNPS:
       case X86_INS_ANDNPD:
       case X86_INS_PANDN:
         code = xmm(x86.operands[0]) + ".vq = ~" + xmm(x86.operands[0]) + ".vq & ("
              + read_xmm(x86.operands[1]) + ").vq; ";
         break;
+      case X86_INS_XORPS:
+      case X86_INS_XORPD:
+      case X86_INS_PXOR:
       case X86_INS_PAND:
       case X86_INS_POR:
       case X86_INS_ANDPS:
@@ -374,8 +372,8 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
       case X86_INS_RCPSS:
       case X86_INS_SQRTSS: {
         auto value = scalar(x86.operands[1], true);
-        if (ins.id != X86_INS_RCPSS) value = "sqrtf(" + value + ")";
-        if (ins.id != X86_INS_SQRTSS) value = "1.0f / (" + value + ")";
+        value = std::string(ins.id == X86_INS_RSQRTSS ? "aw_reference_rsqrt("
+                          : ins.id == X86_INS_RCPSS ? "aw_reference_rcp(" : "sqrtf(") + value + ")";
         code = xmm(x86.operands[0]) + ".f[0] = " + value + "; ";
         break;
       }
@@ -598,7 +596,7 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
         const auto dest = xmm(x86.operands[0]);
         std::string expression;
         if (name == "sqrtps") expression = "r.f[i] = sqrtf(b.f[i])";
-        else if (name == "rcpps") expression = "r.f[i] = 1.0f / b.f[i]";
+        else if (name == "rcpps") expression = "r.f[i] = aw_reference_rcp(b.f[i])";
         else if (name == "minps") expression = "r.f[i] = a.f[i] < b.f[i] ? a.f[i] : b.f[i]";
         else if (name == "maxps") expression = "r.f[i] = a.f[i] > b.f[i] ? a.f[i] : b.f[i]";
         else if (name == "cmpltps") expression = "r.u[i] = a.f[i] < b.f[i] ? UINT32_MAX : 0";
@@ -974,7 +972,9 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
   }
   std::ostringstream result;
   result << "void F_" << hex(address) << "(CPU *c) {\n"
-         << "    int cf = 0, zf = 0, sf = 0, of = 0, pf = 1;\n"
+         << (instrument_flags
+             ? "    int cf = fuzz_flags & 1, zf = (fuzz_flags >> 6) & 1, sf = (fuzz_flags >> 7) & 1, of = (fuzz_flags >> 11) & 1, pf = (fuzz_flags >> 2) & 1;\n"
+             : "    int cf = 0, zf = 0, sf = 0, of = 0, pf = 1;\n")
          << "    c->fn = 0x" << hex(address) << "ull;\n";
   for (const auto& [pc, opcode] : operations)
     result << "L_" << hex(pc) << ":; " << opcode << '\n';
@@ -983,6 +983,14 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
 }
 }
 
+std::string aw::translate_instructions(const Bytes& bytes, uint64_t address, bool instrument_flags) {
+  Decoder decoder;
+  return emit(decoder, {address, bytes.size(), 0}, bytes,
+              address, address + bytes.size(), {address}, {}, {}, {}, instrument_flags);
+}
+
+#ifndef AW_TRANSLATE_LIBRARY
+#include "estimate_header.hpp"
 int main(int argc, char** argv) try {
   if (argc != 4 && argc != 5) {
     std::cerr << "Usage: aw-translate EXE FUNCTION_RANGES FUNCTION_METADATA [OUTPUT_DIRECTORY]\n";
@@ -1035,7 +1043,7 @@ int main(int argc, char** argv) try {
   if (!metadata.eof() || functions.empty())
     throw std::runtime_error("Invalid function metadata");
   Decoder decoder;
-  std::string generated = "#include \"cpu.h\"\n";
+  std::string generated = "#include \"cpu.h\"\n#include \"x86_estimates.h\"\n";
   std::size_t translated = 0, unsupported = 0;
   std::map<std::string, unsigned> blockers;
   uint64_t start, end;
@@ -1063,6 +1071,8 @@ int main(int argc, char** argv) try {
     const std::filesystem::path output(argv[4]);
     if (!std::filesystem::create_directory(output))
       throw std::runtime_error("Translation directory already exists");
+    std::ofstream estimates(output / "x86_estimates.h");
+    if (!(estimates << aw_estimates_source)) throw std::runtime_error("Cannot write estimate helpers");
     std::ofstream code(output / "code_000.c");
     if (!(code << generated)) throw std::runtime_error("Cannot write translated code");
     std::ofstream header(output / "funcs.h");
@@ -1076,3 +1086,4 @@ int main(int argc, char** argv) try {
   std::cerr << error.what() << '\n';
   return 1;
 }
+#endif

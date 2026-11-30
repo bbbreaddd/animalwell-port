@@ -8,7 +8,7 @@
 
 namespace fs = std::filesystem;
 namespace {
-constexpr std::string_view prelude = "#include \"cpu.h\"\n#include \"funcs.h\"\n";
+constexpr std::string_view prelude = "#include \"cpu.h\"\n#include \"funcs.h\"\n#include \"x86_estimates.h\"\n";
 
 bool hex_digit(char ch) {
   return (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f');
@@ -91,6 +91,7 @@ void generate_boot_slice(const fs::path &full, const fs::path &boot,
   if (registry == native)
     throw std::runtime_error("No translated game functions found");
   fs::copy_file(full / "funcs.h", boot / "funcs.h");
+  fs::copy_file(full / "x86_estimates.h", boot / "x86_estimates.h");
   fs::copy_file(cpu_header, boot / "cpu.h");
 
   std::string stubs = std::string(prelude) + "#include <stdio.h>\n#include <stdlib.h>\n";

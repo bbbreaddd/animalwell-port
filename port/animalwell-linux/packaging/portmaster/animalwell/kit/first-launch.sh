@@ -34,7 +34,7 @@ fi
 
 remove_build_tools() {
     # The launcher still uses the readiness marker and compact shaders.
-    if ! rm -rf -- aw-compile aw-prepare aw-translate cpu.h libcapstone.so.5 link metadata.txt \
+    if ! rm -rf -- aw-compile aw-prepare aw-translate cpu.h x86_estimates.h libcapstone.so.5 link metadata.txt \
         native-functions.txt ranges.txt toolchain; then
         echo 'The game is ready, but some preparation files could not be removed.' >&2
     fi
