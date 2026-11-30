@@ -64,9 +64,9 @@ docker run --rm --user "$(id -u):$(id -g)" \
 
 ## Graphics comparison
 
-Medium is the default and uses the optimized handheld renderer throughout the game, including the title screen. Choose the maximum graphics setting in the game to use full rendering. The screenshots show both modes on the Linux port.
+**Graphics Quality** defaults to **Good**, which uses the optimized handheld renderer throughout the game, including the title screen. Set it to **Best** to use full rendering. The screenshots show both modes on the Linux port.
 
-| Scene | Handheld graphics | Full graphics |
+| Scene | Good (handheld graphics) | Best (full graphics) |
 | --- | --- | --- |
 | Title screen | ![Title screen with handheld graphics](screenshots/title-handheld.png) | ![Title screen with full graphics](screenshots/title-full.png) |
 | First room | ![First room with handheld graphics](screenshots/first-room-handheld.png) | ![First room with full graphics](screenshots/first-room-full.png) |
