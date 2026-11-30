@@ -88,10 +88,6 @@
     "140002210": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "140018fa0": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "1400029e0": "patches/game_replacements/recovered_room_lookup.cpp",
-    "1400ff700": "patches/game_replacements/recovered_collision_queries.cpp",
-    "1400ffa30": "patches/game_replacements/recovered_collision_queries.cpp",
-    "14006fb80": "patches/game_replacements/recovered_collision_queries.cpp",
-    "1401000c0": "patches/game_replacements/recovered_collision_queries.cpp",
     "140048090": "patches/game_replacements/recovered_tile_rendering.cpp",
     "14001a6a0": "patches/game_replacements/recovered_tile_rendering.cpp",
     "14001a4a0": "patches/game_replacements/recovered_tile_rendering.cpp"

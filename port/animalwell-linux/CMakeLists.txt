@@ -72,10 +72,8 @@ if(AW_PRIVATE_BOOT)
  target_sources(aw-boot PRIVATE patches/game_replacements/recovered_renderer.cpp patches/game_replacements/readable_scene.cpp
    patches/game_replacements/recovered_particle_contacts.cpp patches/game_replacements/recovered_vines.cpp patches/game_replacements/recovered_environment.cpp
    patches/game_replacements/recovered_geometry_leaves.cpp patches/game_replacements/recovered_room_lookup.cpp
-   patches/game_replacements/recovered_collision_queries.cpp patches/game_replacements/recovered_tile_rendering.cpp
+   patches/game_replacements/recovered_tile_rendering.cpp
    patches/game_replacements/recovered_font_runtime.cpp patches/game_replacements/recovered_frame_update.cpp)
- set_property(SOURCE patches/game_replacements/recovered_collision_queries.cpp APPEND PROPERTY
-   COMPILE_OPTIONS -ffp-contract=off)
  set(replacement_map "${CMAKE_CURRENT_SOURCE_DIR}/patches/game_functions.json")
  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${replacement_map}")
  file(READ "${replacement_map}" replacements)
