@@ -50,7 +50,7 @@ export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 
 pm_platform_helper "$BINARY"
 
-$GPTOKEYB2 "$BINARY" > /dev/null 2>&1 &
+$GPTOKEYB2 "${BINARY##*/}" > /dev/null 2>&1 &
 
 XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/var/run}" \
 SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-alsa}" AUDIODEV="${AUDIODEV:-default}" \
