@@ -208,12 +208,12 @@ int main(int argc, char **argv) {
                       (tools / "lib").string()};
     Args clang = loader;
     clang.insert(clang.end(), {(tools / "bin/clang-17").string(), "-cc1", "-triple",
-        "aarch64-unknown-linux-gnu", "-emit-obj", "-disable-llvm-passes", "-w",
+        "aarch64-unknown-linux-gnu", "-emit-obj", "-w",
         "-mrelocation-model", "pic", "-pic-level", "2", "-pic-is-pie", "-fgnuc-version=4.2.1",
         "-target-feature", "+v8a", "-target-feature", "+fp-armv8", "-target-feature", "+neon",
         "-fno-signed-char", "-D", "NDEBUG", "-D", "_REENTRANT",
         "-internal-isystem", (tools / "include").string(), "-internal-isystem",
-        (tools / "include/system").string(), "-O0"});
+        (tools / "include/system").string(), "-O1"});
     std::cout << "Compiling " << sources.size() << " files in " << units.size() << " units\n" << std::flush;
     const auto progress_interval = std::max<std::size_t>(1, units.size() / 10);
     std::atomic_size_t completed = 0;
