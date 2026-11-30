@@ -2,6 +2,7 @@
 #include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <cstdint>
 #include <cstdlib>
 #include <elf.h>
 #include <filesystem>
@@ -9,6 +10,7 @@
 #include <iomanip>
 #include <iostream>
 #include <spawn.h>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -82,6 +84,22 @@ struct Unit {
   fs::path object;
   bool heavy;
 };
+
+static bool can_overlap_compilation() {
+  if (std::thread::hardware_concurrency() < 4)
+    return false;
+  std::ifstream meminfo("/proc/meminfo");
+  for (std::string line; std::getline(meminfo, line);) {
+    if (line.starts_with("MemAvailable:")) {
+      std::istringstream entry(line);
+      std::string name;
+      std::uint64_t available_kib = 0;
+      entry >> name >> available_kib;
+      return available_kib >= 640 * 1024;
+    }
+  }
+  return false;
+}
 
 int main(int argc, char **argv) {
   const bool slice_only = argc == 6 && std::string_view(argv[1]) == "--slice";
@@ -217,37 +235,51 @@ int main(int argc, char **argv) {
     std::cout << "Compiling " << sources.size() << " files in " << units.size() << " units\n" << std::flush;
     const auto progress_interval = std::max<std::size_t>(1, units.size() / 10);
     std::atomic_size_t completed = 0;
-    for (bool heavy : {true, false}) {
-      std::vector<const Unit *> pending;
-      for (const auto &unit : units)
-        if (unit.heavy == heavy)
-          pending.push_back(&unit);
-      std::atomic_size_t next = 0;
-      std::atomic_bool failed = false;
+    std::vector<const Unit *> heavy, light;
+    for (const auto &unit : units)
+      (unit.heavy ? heavy : light).push_back(&unit);
+    std::atomic_size_t next_heavy = 0, next_light = 0;
+    std::atomic_bool failed = false;
+    const auto compile = [&](const auto &pending, auto &next) {
+      std::size_t index;
+      while (!failed && (index = next++) < pending.size()) {
+        const auto &unit = *pending[index];
+        auto command = clang;
+        command.insert(command.end(), {"-o", unit.object.string(), unit.source.string()});
+        try {
+          run(std::move(command));
+          const auto count = ++completed;
+          if (count == units.size() || count % progress_interval == 0)
+            std::cout << count << '/' << units.size() << " units compiled\n" << std::flush;
+        } catch (const std::exception &error) {
+          failed = true;
+          std::cerr << error.what() << '\n';
+        }
+      }
+    };
+    const bool overlap = can_overlap_compilation();
+    {
       std::vector<std::jthread> workers;
-      for (unsigned i = 0; i < (heavy ? 2U : 3U); ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
         workers.emplace_back([&] {
-          std::size_t index;
-          while (!failed && (index = next++) < pending.size()) {
-            const auto &unit = *pending[index];
-            auto command = clang;
-            command.insert(command.end(), {"-o", unit.object.string(), unit.source.string()});
-            try {
-              run(std::move(command));
-              const auto count = ++completed;
-              if (count == units.size() || count % progress_interval == 0)
-                std::cout << count << '/' << units.size() << " units compiled\n" << std::flush;
-            } catch (const std::exception &error) {
-              failed = true;
-              std::cerr << error.what() << '\n';
-            }
-          }
+          compile(heavy, next_heavy);
+          if (overlap)
+            compile(light, next_light);
         });
       }
-      workers.clear();
-      if (failed)
-        return 1;
+      if (overlap) {
+        // Keep the two-worker limit for large units while compiling small units.
+        for (unsigned i = 0; i < 2; ++i)
+          workers.emplace_back([&] { compile(light, next_light); });
+      }
     }
+    if (!overlap && !failed) {
+      std::vector<std::jthread> workers;
+      for (unsigned i = 0; i < 3; ++i)
+        workers.emplace_back([&] { compile(light, next_light); });
+    }
+    if (failed)
+      return 1;
     Args linker = loader;
     std::cout << "Linking the game executable\n" << std::flush;
     linker.push_back((tools / "bin/ld.bfd").string());
