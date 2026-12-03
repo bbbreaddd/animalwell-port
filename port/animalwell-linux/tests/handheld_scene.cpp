@@ -152,27 +152,6 @@ int main() {
     try {
         std::vector<std::byte> renderer(0x1a0000);
         auto geometry = std::make_unique<AwGeometryState>();
-        AwVertexBlock dark{}, colored{};
-        dark.used_bytes = colored.used_bytes = 3 * 32;
-        dark.next = &colored;
-        geometry->heads[34] = &dark;
-        geometry->counts[34] = 6;
-        require(aw::readable_light_vertex_count(*geometry) == 0,
-                "Zero-colored light geometry should not be submitted");
-        put(&colored.vertices[2 * 32], 16, std::uint32_t{0x01000000});
-        require(aw::readable_light_vertex_count(*geometry) == 6 && geometry->counts[34] == 6,
-                "Colored effects in later blocks must survive without changing geometry");
-        put(&colored.vertices[2 * 32], 16, std::uint32_t{1});
-        require(aw::readable_light_vertex_count(*geometry) == 6,
-                "Zero-alpha geometry with nonzero RGB must be retained conservatively");
-        put(&colored.vertices[2 * 32], 16, std::uint32_t{0});
-        require(aw::readable_light_vertex_count(*geometry) == 0,
-                "Light visibility must reflect changed geometry on paused frames");
-        geometry->counts[34] = 0xffffffffu;
-        require(aw::readable_light_vertex_count(*geometry) == -1,
-                "Signed negative bin counts must be preserved");
-        geometry->heads[34] = nullptr;
-        geometry->counts[34] = 0;
         // Encode layout offsets into otherwise opaque, fake resource handles.
         for (unsigned offset = 0x600; offset <= 0xf98; offset += 8)
             put(renderer.data(), offset, handle_base + offset);

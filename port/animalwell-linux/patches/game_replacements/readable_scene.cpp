@@ -2,7 +2,7 @@
 #include "animalwell/geometry_queries.h"
 #include <algorithm>
 #include <array>
-#include <bit>
+#include <cmath>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -20,6 +20,48 @@ bool has_compact_materials() {
     const auto* directory = std::getenv("AW_COMPACT_SHADER_DIR");
     return directory && *directory;
 }
+bool draw_visible_bin34(const animalwell::SceneGpu& gpu, const AwGeometryState* geometry) {
+    if (!geometry) return false;
+    const auto count = geometry->counts[34];
+    const auto first = geometry->starts[34];
+    const auto draw_count = gpu.bin_count(gpu.user, 34);
+    if (draw_count <= 0 || count % 3 != 0 ||
+        count != static_cast<std::uint32_t>(draw_count) ||
+        first != gpu.bin_start(gpu.user, 34) || first > UINT32_MAX - count) return false;
+    // Validate the whole packed stream before submitting any partial range.
+    std::uint32_t checked = 0;
+    for (const auto* block = geometry->heads[34]; block; block = block->next) {
+        if (block->used_bytes <= 0 || static_cast<std::size_t>(block->used_bytes) > sizeof block->vertices ||
+            block->used_bytes % 32 != 0) return false;
+        const auto vertices = static_cast<std::uint32_t>(block->used_bytes / 32);
+        if (vertices > count - checked) return false;
+        checked += vertices;
+    }
+    if (checked != count) return false;
+
+    const auto* block = geometry->heads[34];
+    int at = 0;
+    std::uint32_t run_start = 0, run_count = 0;
+    for (std::uint32_t triangle = 0; triangle < count; triangle += 3) {
+        bool zero = true;
+        for (unsigned corner = 0; corner < 3; ++corner) {
+            if (at == block->used_bytes) { block = block->next; at = 0; }
+            zero = zero && load<std::uint32_t>(block->vertices, at + 16) == 0;
+            for (unsigned component = 0; zero && component < 4; ++component)
+                zero = std::isfinite(load<float>(block->vertices, at + component * 4));
+            at += 32;
+        }
+        if (!zero) {
+            if (run_count == 0) run_start = triangle;
+            run_count += 3;
+        } else if (run_count != 0) {
+            gpu.draw_range(gpu.user, first + run_start, run_count);
+            run_count = 0;
+        }
+    }
+    if (run_count != 0) gpu.draw_range(gpu.user, first + run_start, run_count);
+    return true;
+}
 bool visibility_filter_enabled() {
     static const bool enabled = [] {
         const char* filter = std::getenv("AW_HANDHELD_VISIBILITY_FILTER");
@@ -29,16 +71,6 @@ bool visibility_filter_enabled() {
 }
 }
 
-std::int32_t aw::readable_light_vertex_count(const AwGeometryState& geometry) {
-    const auto count = std::bit_cast<std::int32_t>(geometry.counts[34]);
-    if (count <= 0) return count;
-    // This bin uses an additive atlas material: zero vertex colors contribute nothing.
-    for (auto* block = geometry.heads[34]; block; block = block->next)
-        for (std::int32_t offset = 0; offset < block->used_bytes; offset += 32)
-            if (load<std::uint32_t>(block->vertices + offset, 16) != 0) return count;
-    return 0;
-}
-
 bool aw::readable_scene_supported(const void* renderer, const AwGeometryState* geometry) {
     return renderer && geometry && has_compact_materials();
 }
@@ -46,7 +78,8 @@ bool aw::readable_scene_supported(const void* renderer, const AwGeometryState* g
 namespace aw {
 std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSceneState& history, void* renderer,
         std::uint32_t reset, std::uint32_t update,
-        const animalwell::SceneLightRange* lights, std::uintptr_t incoming, std::uint8_t effects, bool handheld) {
+        const animalwell::SceneLightRange* lights, std::uintptr_t incoming, std::uint8_t effects, bool handheld,
+        const AwGeometryState* geometry) {
     if (!handheld || !has_compact_materials()) {
         aw_renderer_compact_active(0);
         if (history.compact_last_scene) {
@@ -135,7 +168,9 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     atlas();
     if (count(52) != 0) { target(0x6a8); pipeline(0xe28); bin(52); }
     target(0x6b0); pipeline(0xd68); bin(51);
-    clear(0x680); target(0x680); bin(34);
+    clear(0x680); target(0x680);
+    // The additive atlas pass contributes nothing for finite, zero-colored triangles.
+    if (!draw_visible_bin34(gpu, geometry)) bin(34);
     clear(0x6d8);
     if (count(34) > 0) {
         texture(0, 0x680); texture(4, 0x6e8); texture(7, 0x6b8); texture(9, 0x6c0);
