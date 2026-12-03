@@ -73,10 +73,16 @@ void check_samplers(Context& c) {
     std::vector<unsigned> slots;
     switch (c.pipeline) {
     case 0xc08:
-        slots = {0, 2, 5};
-        require(c.textures[2] == handle_base + 0x6d0 &&
+        slots = {0, 1, 2, 5};
+        require(c.textures[1] == handle_base + 0x6a0 &&
+                    c.textures[2] == handle_base + 0x6d0 &&
                     c.textures[5] == handle_base + 0x6e0,
-                "Background material lost foreground or midground coverage");
+                "Background material lost authored light or layer coverage");
+        break;
+    case 0xbe8: case 0xbc8:
+        slots = {0, 1, 4, 7};
+        require(c.textures[1] == handle_base + 0x6a0,
+                "Sprite material lost the combined authored and queued light image");
         break;
     case 0xce8: slots = {0, 4, 7, 9}; break;
     case 0xb48: slots = {0, 2, 3}; break;
@@ -213,10 +219,13 @@ int main() {
                     draw_position(c, 0xc28) < draw_position(c, 0xc48) &&
                     draw_position(c, 0xc48) < draw_position(c, 0xc08),
                 "Visibility packing and blur must precede lighting");
+        require(draw_position(c, 0xe28, 22) < draw_position(c, 0xc08) &&
+                    draw_position(c, 0xc08, 8) < draw_position(c, 0xf08),
+                "Background light must be consumed before queued-light gathering");
         require(draw_position(c, 0xf08) < draw_position(c, 0xb88),
                 "Light gathering must precede foreground composition");
         require(c.cleared[handle_base + 0x6a0] == 1,
-                "Light gathering must clear reused visibility scratch");
+                "Authored light mask must clear reused visibility scratch only once");
         for (unsigned removed : {0xd08, 0xd28, 0xea8, 0xf28, 0xf48})
             require(std::none_of(c.draws.begin(), c.draws.end(), [&](const Draw& draw) {
                         return draw.bin == -1 && draw.pipeline == removed;
@@ -228,7 +237,7 @@ int main() {
         all_bins(c);
         c.counts[49] = c.counts[50] = c.counts[33] = 0;
         render(0, 0, 1);
-        require(c.target_phases.size() == 16, "Base graph target phase budget changed");
+        require(c.target_phases.size() == 18, "Base graph target phase budget changed");
 
         all_bins(c);
         put(renderer.data(), 0x19d9d4, std::uint8_t{24});
@@ -344,7 +353,7 @@ int main() {
         history = {}; // Another renderer must not inherit a previous reset.
         all_bins(c); c.expected_active = 0;
         check_fallback(0, 1, 2, false, false);
-        std::puts("PASS visible bins7/8 and all layers, no target feedback, lighting drain, sixteen base phases, visibility/reflection/grading order, game-wide compact rendering and paused fluid reset transitions");
+        std::puts("PASS visible bins7/8 and all layers, no target feedback, lighting drain, eighteen base phases, visibility/reflection/grading order, game-wide compact rendering and paused fluid reset transitions");
     } catch (const std::exception& error) {
         std::fprintf(stderr, "FAIL %s\n", error.what());
         return 1;

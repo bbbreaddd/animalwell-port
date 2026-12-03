@@ -128,8 +128,7 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
         gpu.draw_range(gpu.user, gpu.bin_start(gpu.user, 35) + lights[i].start, lights[i].count);
     }
     if (light_count) gpu.viewport(gpu.user, 0, 0, 320, 180);
-    clear(0x6a0); texture(0, 0x6c0); target(0x6a0); pipeline(0xf08); draw();
-    atlas(); pipeline(0xe28); bin(22);
+    clear(0x6a0); target(0x6a0); atlas(); pipeline(0xe28); bin(22);
     clear(0x6b8);
     // Retain authored backdrop geometry and the UV masks used by scene models.
     clear(0x6a8); clear(0x6b0);
@@ -155,12 +154,15 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
         pipeline(0xe48); bin(50);
     }
 
-    texture(1, 0x6b8); texture(2, 0x6d0); texture(3, 0x6b8);
+    texture(1, 0x6a0); texture(2, 0x6d0); texture(3, 0x6b8);
     texture(4, 0x6e8); texture(5, 0x6e0); texture(7, 0x6d8); texture(9, 0x6c0);
     clear(0x6f0); target(0x6f0);
     texture(0, 0x690); pipeline(0xc08); draw(); // Compact543 material.
     atlas(); pipeline(0xd68); bin(7);
     pipeline(0xc08); bin(8);
+    // Background materials sample queued lights separately; gather them only afterward.
+    texture(0, 0x6c0); target(0x6a0); pipeline(0xf08); draw();
+    target(0x6f0);
     // Room-authored procedural structures are scenery, independent of effects quality.
     if (load<std::uint8_t>(renderer, 0x19d9d4) & 8) {
         texture(0, 0x6a0); target(0x688); pipeline(0xf48); draw();
@@ -174,6 +176,7 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     atlas(); pipeline(0xee8); bin(21); // Compact585: no scene feedback.
 
     // Keep canonical foreground/player sprite ordering and authored tint.
+    texture(1, 0x6a0);
     pipeline(0xbe8); bin(9);
     pipeline(0xd68); bin(10);
     pipeline(0xbc8); bin(11);
@@ -185,7 +188,7 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
         aw_renderer_compact_active(0);
         pipeline(0xbe8); bin(14);
         aw_renderer_compact_active(1);
-        texture(1, 0x6b8);
+        texture(1, 0x6a0);
     }
     pipeline(0xd48); bin(15);
     pipeline(0xd68); bin(16);

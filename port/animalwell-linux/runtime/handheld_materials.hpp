@@ -41,12 +41,18 @@ std::unique_ptr<Pipeline> create_compact_pipeline(Renderer& r, const Pipeline& b
     };
     if (p->asset == 543) {
       sampler(0, "background_tiles");
+      sampler(1, "lighting_mask");
       p->uniforms.push_back({2, 1, 16});
       sampler(4, "visibility");
       sampler(7, "foreground_lights");
       sampler(9, "separated_lights");
     }
-    if (p->asset == 576) sampler(0, "sprite_texture");
+    if (p->asset == 576) {
+      sampler(0, "sprite_texture");
+      sampler(1, "lighting_mask");
+      sampler(4, "visibility");
+      sampler(7, "foreground_lights");
+    }
   } catch (...) {
     if (p->program) glDeleteProgram(p->program);
     throw;

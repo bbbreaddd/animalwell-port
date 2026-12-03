@@ -4,7 +4,7 @@ precision highp int;
 
 layout(std140,binding=0) uniform FrameConstants { vec4 frame[88]; };
 layout(std140,binding=1) uniform TargetConstants { vec4 target_size; };
-uniform highp sampler2D background_tiles, visibility, foreground_lights, separated_lights;
+uniform highp sampler2D background_tiles, lighting_mask, visibility, foreground_lights, separated_lights;
 uniform vec2 aw_fragment_y, aw_fragment_scale;
 uniform int aw_active_lights;
 layout(location=2) in vec2 uv;
@@ -25,7 +25,7 @@ void main() {
 
     // Flat normals and direct atlas coordinates keep the authored light colors
     // without the original per-light normal and occlusion calculations.
-    mediump vec3 light_sum = vec3(0.0);
+    mediump vec3 light_sum = texture(lighting_mask, screen_uv).rgb;
     for (int i = 0; i < aw_active_lights; ++i) {
         vec3 light = frame[46 + i].xyz;
         vec2 delta = light.xy - pixel;
