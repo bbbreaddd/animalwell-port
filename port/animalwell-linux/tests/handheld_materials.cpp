@@ -1,6 +1,7 @@
 #include "assets.hpp"
 #include "cpu.h"
 #include "game_renderer.hpp"
+#include "handheld_profile.hpp"
 #include <GLES3/gl31.h>
 #include <SDL.h>
 #include <array>
@@ -107,7 +108,7 @@ struct Fixture {
     stack[5] = reinterpret_cast<std::uintptr_t>(color.data());
     return call(0x1d0, 0, 0, 320, 180);
   }
-  void shader(const char *cache, unsigned asset) {
+  void shader(const char *cache, unsigned asset, bool overwrite = false) {
     const auto bytes = aw::read(std::filesystem::path(cache) /
                                 (std::to_string(asset) + ".bin"));
     auto shader = call(0x168, reinterpret_cast<std::uintptr_t>(bytes.data()),
@@ -117,7 +118,7 @@ struct Fixture {
     stack[6] = 7;
     stack[7] = 1;
     stack[8] = 15;
-    auto blend = call(0x158, 1, 6, 1, 0);
+    auto blend = call(0x158, overwrite ? 0 : 1, 6, 1, 0);
     pipeline = call(0x180, shader, blend, 0, 0);
     call(0x188, pipeline);
   }
@@ -137,16 +138,56 @@ struct Fixture {
 };
 } // namespace
 int main(int argc, char **argv) {
-  if (argc != 3) {
+  if (argc != 3 && argc != 4) {
     std::fprintf(stderr, "usage: verify-handheld-materials CACHE MATERIALS\n");
     return 2;
   }
   try {
+    const bool sdf_materials = argc == 4 && std::strcmp(argv[3], "sdf") == 0;
     setenv("AW_HANDHELD_PROFILE", "handheld", 1);
     setenv("AW_COMPACT_SHADER_DIR", argv[2], 1);
     if (!std::getenv("SDL_VIDEODRIVER"))
       setenv("SDL_VIDEODRIVER", "offscreen", 1);
     Fixture f(argv[1]);
+    if (sdf_materials) {
+      const int zero = 0;
+      std::memcpy(f.frame.data() + 351, &zero, sizeof zero);
+      f.upload_frame();
+      f.shader(argv[1], 544, true);
+      const auto flat = f.draw(true, true);
+      for (auto [x, y] : {std::pair{12, 22}, std::pair{160, 90}, std::pair{301, 158}}) {
+        const float dx = x + .5f - 160, dy = y + .5f - 90;
+        const float fresnel = std::sqrt(1 - 900 / std::sqrt(dx*dx + dy*dy + 810000));
+        for (unsigned channel = 0; channel < 3; ++channel) {
+          const unsigned art[] = {150, 220, 175};
+          const int expected = std::lround(art[channel] * .8f * 1.2f * fresnel);
+          require(std::abs(int(flat[(y*320+x)*4+channel]) - expected) <= 2,
+                  "Compact SDF fixed-surface reflection and fog");
+        }
+        require(flat[(y*320+x)*4+3] == 0, "Compact SDF background alpha must be zero");
+      }
+      for (unsigned field = 24; field <= 44; ++field)
+        for (unsigned channel = 0; channel < 4; ++channel)
+          f.frame[field*4+channel] = 100;
+      f.upload_frame();
+      require(f.draw(true, true) == flat, "Compact SDF background must ignore SDF geometry");
+      GLint medium;
+      glGetIntegerv(GL_CURRENT_PROGRAM, &medium);
+      aw_set_graphics_quality(2);
+      f.draw(true, true);
+      GLint maximum;
+      glGetIntegerv(GL_CURRENT_PROGRAM, &maximum);
+      require(maximum != medium, "Best must restore the original background shader");
+      aw_set_graphics_quality(1);
+      require(f.draw(true, true) == flat, "Compact SDF shader must restore after Best");
+      f.shader(argv[1], 567, true);
+      const auto copy = f.draw(true, true);
+      for (std::size_t i = 0; i < copy.size(); i += 4)
+        require(copy[i] == 150 && copy[i+1] == 220 && copy[i+2] == 175 && copy[i+3] == 128,
+                "Compact SDF foreground must copy texture RGBA");
+      std::puts("PASS Compact SDF reflections, alpha, geometry independence, Best fallback and texture copy");
+      return 0;
+    }
     f.shader(argv[1], 576);
     const auto outside = f.draw(false, false);
     GLint original_program;

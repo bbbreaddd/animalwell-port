@@ -15,7 +15,7 @@ PROFILE = 'handheld-v1'
 COMPACT_MARKER = 'handheld-compact-v1'
 GLOBAL_MARKER = 'handheld-global-v1'
 COMPACT_DIRECTORY = 'compact-shaders-v1'
-COMPACT_FILES = {f'{asset}.frag.glsl' for asset in (543, 576, 585)}
+COMPACT_FILES = {f'{asset}.frag.glsl' for asset in (543, 544, 567, 576, 585)}
 SOURCE = Path(__file__).resolve().parents[1]
 LAUNCHER = 'Animal Well (Local).sh'
 

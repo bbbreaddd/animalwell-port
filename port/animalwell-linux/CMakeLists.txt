@@ -202,6 +202,8 @@ if(AW_PRIVATE_BOOT)
  if(AW_TEST_CACHE)
   add_test(NAME handheld-material-gpu COMMAND handheld-material-gpu-test
    "${AW_TEST_CACHE}" "${CMAKE_CURRENT_SOURCE_DIR}/patches/shaders/handheld")
+  add_test(NAME handheld-sdf-material-gpu COMMAND handheld-material-gpu-test
+   "${AW_TEST_CACHE}" "${CMAKE_CURRENT_SOURCE_DIR}/patches/shaders/handheld" sdf)
   add_test(NAME handheld-atlas COMMAND handheld-atlas-test "${AW_TEST_CACHE}")
   set_tests_properties(handheld-atlas PROPERTIES ENVIRONMENT "AW_HANDHELD_PROFILE=handheld")
   add_test(NAME handheld-profile COMMAND "${Python3_EXECUTABLE}"
