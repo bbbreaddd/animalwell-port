@@ -118,7 +118,18 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     }
     if (light_count) gpu.viewport(gpu.user, 0, 0, 320, 180);
     clear(0x6a0); texture(0, 0x6c0); target(0x6a0); pipeline(0xf08); draw();
+    clear(0x6b8);
+    // Retain authored backdrop geometry and the UV masks used by scene models.
+    clear(0x6a8); clear(0x6b0);
+    atlas();
+    if (count(52) != 0) { target(0x6a8); pipeline(0xe28); bin(52); }
+    target(0x6b0); pipeline(0xd68); bin(51);
+    clear(0x680); target(0x680); bin(34);
     clear(0x6d8);
+    if (count(34) > 0) {
+        texture(0, 0x680); texture(4, 0x6e8); texture(7, 0x6b8); texture(9, 0x6c0);
+        target(0x6d8); pipeline(0xce8); draw();
+    }
     if (180.0f > load<float>(renderer, 0x588)) {
         texture(2, 0x6d0); target(0x6d8); pipeline(0xd08); draw();
     }
@@ -138,6 +149,15 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     texture(0, 0x690); pipeline(0xc08); draw(); // Compact543 material.
     atlas(); pipeline(0xd68); bin(7);
     pipeline(0xc08); bin(8);
+    // Room-authored procedural structures are scenery, independent of effects quality.
+    if (load<std::uint8_t>(renderer, 0x19d9d4) & 8) {
+        texture(0, 0x6a0); target(0x688); pipeline(0xf48); draw();
+    }
+    texture(1, 0x6b8); texture(9, 0x6c0); texture(0, 0x688);
+    if (load<std::uint8_t>(renderer, 0x19d9d4) & 16) {
+        target(0x6f0); pipeline(0xf28); draw();
+    }
+    texture(7, 0x6d8); target(0x6f0);
     texture(0, 0x688); pipeline(0xec8); draw();
     atlas(); pipeline(0xee8); bin(21); // Compact585: no scene feedback.
 
@@ -161,6 +181,12 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     pipeline(0xbc8); bin(20);
     pipeline(0xd68); bin(18);
     texture(1, 0x6a0); pipeline(0xb88); draw();
+    if (count(52) > 0) {
+        clear(0x6e0); texture(0, 0x6b0); texture(2, 0x6f0); texture(3, 0x6a8);
+        target(0x6e0); pipeline(0xb48); draw(); draw();
+        texture(0, 0x6e0); target(0x6f0); pipeline(0xe08); draw();
+    }
+    texture(3, 0x6a8);
     atlas(); pipeline(0xb28); bin(32);
     pipeline(0xd68); bin(27);
     pipeline(0xe68); bin(25);

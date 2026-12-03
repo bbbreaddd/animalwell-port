@@ -78,6 +78,8 @@ void check_samplers(Context& c) {
                     c.textures[5] == handle_base + 0x6e0,
                 "Background material lost foreground or midground coverage");
         break;
+    case 0xce8: slots = {0, 4, 7, 9}; break;
+    case 0xb48: slots = {0, 2, 3}; break;
     case 0xb88: case 0xd28: slots = {2}; break;
     case 0xae8: slots = {4}; break;
     case 0xee8: return; // Compact585 has no framebuffer sampler.
@@ -171,12 +173,12 @@ int main() {
         auto result = render(0, 0, 1, 0x777);
         require(result == c.target, "Returned scene differs from final bound target");
         for (unsigned bin : {0, 1, 2, 3, 7, 8, 10, 13, 15, 16, 18, 21, 23, 24,
-                             25, 26, 27, 28, 29, 30, 31, 32, 33, 36, 40, 49, 50})
+                             25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 40, 49, 50, 51})
             require(c.drawn_bins[bin] == 1, "Visible single-use bin missing or duplicated");
         for (unsigned bin : {9, 11, 12, 14, 17, 19, 20})
             require(c.drawn_bins[bin] == 2, "Raw coverage or material sprite bin missing");
-        for (unsigned bin : {4, 5, 6, 22, 34, 35, 37, 38, 39, 41, 42, 43, 44,
-                             45, 46, 47, 48, 51, 52})
+        for (unsigned bin : {4, 5, 6, 22, 35, 37, 38, 39, 41, 42, 43, 44,
+                             45, 46, 47, 48, 52})
             require(c.drawn_bins[bin] == 0, "Removed effect or frame-owned UI bin drawn");
         require(draw_position(c, 0xc08) < draw_position(c, 0xd68, 7) &&
                     draw_position(c, 0xd68, 7) < draw_position(c, 0xc08, 8) &&
@@ -194,7 +196,7 @@ int main() {
                 "Light gathering must precede foreground composition");
         require(c.cleared[handle_base + 0x6a0] == 1,
                 "Light gathering must clear reused visibility scratch");
-        for (unsigned removed : {0xce8, 0xd08, 0xd28, 0xea8, 0xf28, 0xf48})
+        for (unsigned removed : {0xd08, 0xd28, 0xea8, 0xf28, 0xf48})
             require(std::none_of(c.draws.begin(), c.draws.end(), [&](const Draw& draw) {
                         return draw.bin == -1 && draw.pipeline == removed;
                     }), "Removed lighting or blur fullscreen pass remains");
@@ -205,7 +207,24 @@ int main() {
         all_bins(c);
         c.counts[49] = c.counts[50] = c.counts[33] = 0;
         render(0, 0, 1);
-        require(c.target_phases.size() == 13, "Base graph target phase budget changed");
+        require(c.target_phases.size() == 16, "Base graph target phase budget changed");
+
+        all_bins(c);
+        put(renderer.data(), 0x19d9d4, std::uint8_t{24});
+        render(0, 0, 0);
+        require(draw_position(c, 0xf48) < draw_position(c, 0xec8) &&
+                    draw_position(c, 0xf28) < draw_position(c, 0xec8),
+                "Authored procedural scenery must survive reduced effects quality");
+        put(renderer.data(), 0x19d9d4, std::uint8_t{0});
+
+        all_bins(c);
+        c.counts[52] = 3;
+        render(0, 0, 1);
+        require(c.drawn_bins[52] == 1 &&
+                    draw_position(c, 0xce8) < draw_position(c, 0xc08) &&
+                    draw_position(c, 0xb88) < draw_position(c, 0xb48) &&
+                    draw_position(c, 0xb48) < draw_position(c, 0xb28, 32),
+                "Backdrop or model composition is missing or out of order");
 
         // Exercise ordering across optional reflection, distortion, mosaic and
         // inversion. Moving visibility directly into final grading would fail.
@@ -304,7 +323,7 @@ int main() {
         history = {}; // Another renderer must not inherit a previous reset.
         all_bins(c); c.expected_active = 0;
         check_fallback(0, 1, 2, false, false);
-        std::puts("PASS visible bins7/8 and all layers, no target feedback, lighting drain, thirteen base phases, visibility/reflection/grading order, game-wide compact rendering and paused fluid reset transitions");
+        std::puts("PASS visible bins7/8 and all layers, no target feedback, lighting drain, sixteen base phases, visibility/reflection/grading order, game-wide compact rendering and paused fluid reset transitions");
     } catch (const std::exception& error) {
         std::fprintf(stderr, "FAIL %s\n", error.what());
         return 1;
