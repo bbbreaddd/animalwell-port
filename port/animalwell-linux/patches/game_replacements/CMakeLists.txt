@@ -30,18 +30,5 @@ target_include_directories(animalwell-recovered PUBLIC "${PROJECT_SOURCE_DIR}/in
 target_compile_features(animalwell-recovered PUBLIC c_std_11 cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  set_source_files_properties(
-    collision_displacement.cpp
-    frame_uniforms.cpp
-    frame_update.cpp
-    frame_update_state.cpp
-    particle_contact_idle.cpp
-    presentation_queries.cpp
-    segment_rectangle.cpp
-    shadow_geometry.cpp
-    tile_sweep.cpp
-    vine_environment.cpp
-    vine_simulation.cpp
-    PROPERTIES COMPILE_OPTIONS "-ffp-contract=off"
-  )
+  target_compile_options(animalwell-recovered PRIVATE "${AW_BOOT_OPTIMIZATION}" -ffp-contract=off)
 endif()

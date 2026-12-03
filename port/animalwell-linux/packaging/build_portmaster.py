@@ -172,6 +172,9 @@ def main(argv=None):
     estimates = (SOURCE / "include/x86_estimates.h").read_bytes()
     if estimates not in args.translator.read_bytes():
         parser.error("Rebuild aw-translate with the current x86 estimate helpers")
+    semantics = (SOURCE / "include/x86_semantics.h").read_bytes()
+    if semantics not in args.translator.read_bytes():
+        parser.error("Rebuild aw-translate with the current x86 instruction helpers")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     baseline = max(glibc_versions(args.probe / "link/lib/libc.so.6", definitions=True))
     min_glibc = ".".join(map(str, baseline))
@@ -190,6 +193,7 @@ def main(argv=None):
         (kit / "native-functions.txt").write_text("\n".join(sorted(native)) + "\n")
         copy(args.framework / "runtime/cpu.h", kit / "cpu.h")
         copy(SOURCE / "include/x86_estimates.h", kit / "x86_estimates.h")
+        copy(SOURCE / "include/x86_semantics.h", kit / "x86_semantics.h")
         copy(args.framework / "LICENSE", game / "licenses/recomp-framework.txt")
         for name in ("LICENSE", "editor-LICENSE"):
             copy(SOURCE / "third_party" / name, game / "licenses" / name)

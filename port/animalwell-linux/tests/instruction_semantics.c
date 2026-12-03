@@ -7,6 +7,8 @@
 #endif
 
 extern gfn instruction_functions[];
+extern gfn instruction_edge_functions[];
+extern uint64_t fuzz_flags;
 static unsigned long checks;
 static uint32_t random_state = 0x19283746;
 static uint32_t random_bits(void) {
@@ -72,6 +74,59 @@ static void check(unsigned op, unsigned form, XMM a, XMM b) {
         exit(1);
     }
 }
+static void require_edge(int condition, const char *name) {
+    ++checks;
+    if (!condition) { fprintf(stderr, "instruction edge failed: %s\n", name); exit(1); }
+}
+static void check_edges(void) {
+    CPU c = {0};
+    uint64_t stack[8] = {0};
+    c.rsp = (uintptr_t)stack;
+    for (unsigned op=0; op<4; ++op) {
+        for (unsigned count=0; count<=64; count+=32) {
+            c.rax = UINT64_C(0xdeadbeef87654321); c.rcx = count;
+            fuzz_flags = 0x8c5;
+            instruction_edge_functions[op](&c);
+            require_edge(c.rax == 0x87654321 && fuzz_flags == 0x8c5, "32-bit zero-count write");
+        }
+    }
+    c.rax = UINT64_C(0x123456789abc8000); c.rcx = 31; fuzz_flags = 0;
+    instruction_edge_functions[4](&c);
+    require_edge(c.rax == UINT64_C(0x123456789abcff00) && (fuzz_flags & 0xc5) == 0x85, "SAR AH saturated carry");
+    c.rax = 0x81; c.rcx = 8; fuzz_flags = 0;
+    instruction_edge_functions[5](&c);
+    require_edge(c.rax == 0x81 && (fuzz_flags & 1), "full-width ROL carry");
+    c.rax = UINT64_C(0xdeadbeef00000001); fuzz_flags = 1;
+    instruction_edge_functions[6](&c);
+    require_edge(c.rax == 0x80000000 && (fuzz_flags & 0x801) == 0x801, "RCR uses incoming carry");
+    for (unsigned op=7; op<=8; ++op) {
+        c.rdx = 0; fuzz_flags = 0;
+        instruction_edge_functions[op](&c);
+        require_edge(fuzz_flags & 0x40, "zero bit scan");
+        c.rdx = 0x810; fuzz_flags = 0x40;
+        instruction_edge_functions[op](&c);
+        require_edge(c.rax == (op == 7 ? 4u : 11u) && !(fuzz_flags & 0x40), "nonzero bit scan");
+    }
+    uint8_t bytes[16] = {7,2,3,4,5,6};
+    c.rsi = (uintptr_t)bytes; c.rdi = (uintptr_t)(bytes+1); c.rcx = 5; fuzz_flags = 0x8c5;
+    instruction_edge_functions[9](&c);
+    require_edge(!memcmp(bytes, (uint8_t[]){7,7,7,7,7,7}, 6) && c.rcx == 0 && fuzz_flags == 0x8c5, "overlapping REP MOVSB propagation");
+    memset(bytes, 0xa5, sizeof bytes); c.rdi = (uintptr_t)(bytes+2); c.rcx = 3; c.rax = 0x1234;
+    instruction_edge_functions[10](&c);
+    require_edge(!memcmp(bytes, (uint8_t[]){0xa5,0xa5,0x34,0x12,0x34,0x12,0x34,0x12,0xa5}, 9) && c.rcx == 0, "REP STOSW bounds");
+    uint32_t word = UINT32_MAX;
+    c.rdx = (uintptr_t)&word; c.rax = 1; fuzz_flags = 0;
+    instruction_edge_functions[11](&c);
+    require_edge(word == 0 && c.rax == UINT32_MAX && fuzz_flags == 0x45, "locked XADD flags and source");
+    memset(bytes, 0xa5, sizeof bytes); c.rdx = (uintptr_t)(bytes+1); c.xmm[0].q[0] = UINT64_C(0x0123456789abcdef);
+    c.rsi = 0; c.rdi = 0;
+    instruction_edge_functions[12](&c);
+    require_edge(!memcmp(bytes+1, &c.xmm[0].q[0], 8) && bytes[0] == 0xa5 && bytes[9] == 0xa5 && !c.rsi && !c.rdi, "MOVSD store is not a string instruction");
+    word = 7; c.rax = (uintptr_t)&word;
+    instruction_edge_functions[13](&c);
+    require_edge(word == 7 + (uint32_t)(uintptr_t)&word && c.rax == 7, "XADD address evaluated before source write");
+}
+
 int main(int argc, char** argv) {
 #if defined(__x86_64__) || defined(__i386__)
     unsigned eax, ebx, ecx, edx;
@@ -121,6 +176,7 @@ int main(int argc, char** argv) {
         }
 #endif
     }
+    check_edges();
     // The sign mask must flip -3.5 to +3.5, preserving every other bit.
     XMM value = {.u={0xc0600000,0x40600000,0,0x80000000}};
     XMM sign = {.u={0x80000000,0x80000000,0x80000000,0x80000000}};

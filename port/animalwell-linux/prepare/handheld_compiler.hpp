@@ -10,5 +10,5 @@ inline std::vector<std::string> aw_handheld_compiler_arguments(const std::filesy
         "-target-feature", "+v8a", "-target-feature", "+fp-armv8", "-target-feature", "+neon",
         "-fno-signed-char", "-D", "NDEBUG", "-D", "_REENTRANT",
         "-internal-isystem", (tools / "include").string(), "-internal-isystem",
-        (tools / "include/system").string(), "-O1"};
+        (tools / "include/system").string(), AW_TRANSLATED_OPTIMIZATION};
 }

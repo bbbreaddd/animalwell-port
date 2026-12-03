@@ -11,9 +11,22 @@ The helper uses bit operations and memcpy so C and C++ share the same handling
 of signed zero, subnormals, infinities and NaNs without aliasing violations.
 Scalar instructions preserve the destination's upper lanes. Both desktop
 translated execution and the handheld compiler disable FP contraction.
-`aw-translate` embeds the helper header and writes it alongside directory output;
-boot slicing copies it into the private build. Stdout output requires the helper
-on the C include path.
+`aw-translate` embeds the helper headers and writes them alongside directory output;
+boot slicing copies them into the private build. Stdout output requires both
+headers on the C include path.
+
+The additional `include/x86_semantics.h` helpers preserve x86 NaN signs and
+payloads for arithmetic and square root, and implement AESIMC, AESDEC and
+AESDECLAST without requiring ARM crypto extensions. Shift and rotate emission
+preserves defined flags at zero counts, clears the upper half of 32-bit register
+destinations, and handles carry for narrow SAR counts beyond the operand width.
+The emitter also supports the corpus's bit scans, RCR, locked XADD, packed
+conversions, forward string operations and PCMPISTRI mode `0x0d` (implicit words,
+equal ordered, positive polarity, least-significant index). Other PCMPISTRI
+modes still fail explicitly. String emission uses the runtime's forward-direction
+contract; AF and MXCSR exception-status bits remain outside its tracked state.
+Instruction semantics follow the [Intel instruction-set reference](https://cdrdv2-public.intel.com/868137/325462-089-sdm-vol-1-2abcd-3abcd-4.pdf)
+and [AES instruction definitions](https://www.intel.com/content/dam/doc/white-paper/advanced-encryption-standard-new-instructions-set-paper.pdf).
 
 ## Tests
 
@@ -24,6 +37,7 @@ The tests send synthetic bytes through the production emitter and execute its C
 against the pinned CPU header. Intel x86 hosts compare estimates with real SSE instructions; other hosts use
 independent special-value fixtures. Bitwise cases compare against SSE on every
 x86 host and independent integer expectations elsewhere.
+
 The x86 cases cover every exponent and lookup-table boundary, signed inputs,
 register/memory operands, self operands and upper-lane preservation.
 
@@ -56,9 +70,10 @@ An accepted exemption is a documented limitation, not proof of unreachability.
 The inventory retains unresolved data-dependent indirect calls and does not
 certify that all gameplay paths are implemented. In particular:
 
-- Hardware AES instructions remain unsupported. The original routines test
-  CPUID leaf 1 ECX bit 25; `cpu_cpuid` clears that bit, selecting their existing
-  software AES paths. Function-level reachability still inventories both branches.
+- CPUID leaf 1 ECX bit 25 remains clear, selecting the existing software AES
+  paths by default. The indexed AES decryption branches now translate and no
+  longer need fatal-boundary exemptions; unrelated AES encryption/key-generation
+  instructions remain unsupported.
 - Windows modal error dialogs remain unsupported, including the initialization
   failure path through `140010c70` and MessageBoxA.
 - Original Windows/Steam backend dependencies remain indexed but unsupported.

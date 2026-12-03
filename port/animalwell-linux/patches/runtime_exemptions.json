@@ -1,21 +1,6 @@
 {
   "schema": 1,
   "boundaries": {
-    "bad_insn:140004d66": {
-      "reason": "The hardware AES branch is intentionally unsupported. Emulated CPUID leaf 1 clears ECX bit 25, selecting the existing software AES fallback; function-level reachability includes both branches.",
-      "evidence": "runtime/boot_adapter.c cpu_cpuid returns ECX=0 for leaf 1. Guest test/branch 140004ccf/140004cd5 gates the AES instruction at 140004d66 on ECX & 0x02000000.",
-      "allow_reachable": true
-    },
-    "bad_insn:140005071": {
-      "reason": "The hardware AES branch is intentionally unsupported. Emulated CPUID leaf 1 clears ECX bit 25, selecting the existing software AES fallback; function-level reachability includes both branches.",
-      "evidence": "runtime/boot_adapter.c cpu_cpuid returns ECX=0 for leaf 1. Guest test/branch 140004e6c/140004e72 gates the AES instruction at 140005071 on ECX & 0x02000000.",
-      "allow_reachable": true
-    },
-    "bad_insn:14000549f": {
-      "reason": "The hardware AES branch is intentionally unsupported. Emulated CPUID leaf 1 clears ECX bit 25, selecting the existing software AES fallback; function-level reachability includes both branches.",
-      "evidence": "runtime/boot_adapter.c cpu_cpuid returns ECX=0 for leaf 1. Guest test/branch 1400051be/1400051c9 gates the AES instruction at 14000549f on ECX & 0x02000000.",
-      "allow_reachable": true
-    },
     "bad_insn:140010cb7": {
       "reason": "Preserve the original executable breakpoint as a fatal boundary on its exceptional path.",
       "evidence": "Original INT3 at 140010cb7 in indexed function 140010ca0; prepare/translate.cpp preserves its fail-stop behavior.",

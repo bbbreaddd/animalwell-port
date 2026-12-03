@@ -22,7 +22,7 @@ int main(int argc, char** argv) try {
             if (code.find("bad_insn(") != std::string::npos)
                 throw std::runtime_error("Emitter produced an instruction trap");
             std::ofstream output(std::filesystem::path(argv[2]) / ("case_" + std::to_string(index) + ".c"));
-            output << "#include \"cpu.h\"\n#include \"x86_estimates.h\"\nextern uint64_t fuzz_flags;\n" << code;
+            output << "#include \"cpu.h\"\n#include \"x86_estimates.h\"\n#include \"x86_semantics.h\"\nextern uint64_t fuzz_flags;\n" << code;
             if (!output) throw std::runtime_error("Cannot write instruction translation");
             std::cout << index << "\tok\n";
         } catch (const std::exception& e) {

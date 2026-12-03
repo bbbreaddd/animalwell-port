@@ -165,6 +165,37 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
     const auto instruction_id = name.starts_with("cmp") && name.ends_with("ss")
                                 ? static_cast<unsigned>(X86_INS_CMPSS) : name == "cmpltps"
                                 ? static_cast<unsigned>(X86_INS_CMPPS) : ins.id;
+    auto string_name = name;
+    const bool repeated = string_name.starts_with("rep");
+    if (repeated) string_name.remove_prefix(string_name.find(' ') + 1);
+    const bool string_instruction = (string_name.starts_with("movs") || string_name.starts_with("stos") || string_name.starts_with("cmps"))
+        && string_name.size() == 5 && std::string_view("bwdq").find(string_name.back()) != std::string_view::npos
+        && x86.op_count && std::none_of(x86.operands, x86.operands + x86.op_count, is_xmm);
+    if (string_instruction) {
+      if (x86.addr_size != 8) throw std::runtime_error("Unsupported string address size");
+      const unsigned width = string_name.back() == 'b' ? 1 : string_name.back() == 'w' ? 2 : string_name.back() == 'd' ? 4 : 8;
+      const auto bits = std::to_string(width * 8);
+      const auto step = std::to_string(width);
+      const std::string kind = "uint" + bits + "_t";
+      code = repeated ? "while (c->rcx) { " : "{ ";
+      if (string_name.starts_with("movs"))
+        code += "wr" + bits + "(c->rdi, rd" + bits + "(c->rsi)); c->rsi += " + step + "; ";
+      else if (string_name.starts_with("stos"))
+        code += "wr" + bits + "(c->rdi, (" + kind + ")c->rax); ";
+      else
+        code += kind + " a = rd" + bits + "(c->rsi), b = rd" + bits + "(c->rdi), r = a - b; "
+              + "cf = a < b; of = !!((a ^ b) & (a ^ r) & " + literal(uint64_t{1} << (width*8-1))
+              + "); zf = r == 0; sf = r >> " + std::to_string(width*8-1) + "; pf = parity8((uint8_t)r); c->rsi += " + step + "; ";
+      code += "c->rdi += " + step + "; ";
+      if (repeated) {
+        code += "--c->rcx; ";
+        if (string_name.starts_with("cmps")) code += name.starts_with("repne") ? "if (zf) break; " : "if (!zf) break; ";
+      }
+      code += "} ";
+      operations.emplace(pc, code + "goto L_" + hex(next) + ";");
+      pending.push_back(next);
+      continue;
+    }
     switch (instruction_id) {
       case X86_INS_RET:
         code = (instrument_flags ? std::string("fuzz_flags = (uint64_t)cf | ((uint64_t)pf << 2) | ((uint64_t)zf << 6) | ((uint64_t)sf << 7) | ((uint64_t)of << 11); ") : std::string())
@@ -172,6 +203,16 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
              + "; return;";
         operations.emplace(pc, code);
         continue;
+      case X86_INS_CLC:
+        code = "cf = 0; ";
+        break;
+      case X86_INS_LAHF:
+        code = "c->rax = (c->rax & ~UINT64_C(0xff00)) | ((uint64_t)(2 | cf | (pf << 2) | (zf << 6) | (sf << 7)) << 8); ";
+        break;
+      case X86_INS_SAHF:
+        code = "cf = (c->rax >> 8) & 1; pf = (c->rax >> 10) & 1; zf = (c->rax >> 14) & 1; sf = (c->rax >> 15) & 1; ";
+        break;
+      case X86_INS_WAIT:
       case X86_INS_NOP:
       case X86_INS_ENDBR64:
         break;
@@ -245,6 +286,7 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
         code += "} ";
         break;
       }
+      case X86_INS_MOVNTPS:
       case X86_INS_MOVAPS:
       case X86_INS_MOVUPS:
       case X86_INS_MOVAPD:
@@ -307,12 +349,15 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
              + (arithmetic ? "(int64_t)(" + type(dest.size) + ")a" : "a")
              + (left ? " << count" : " >> count") + "); "
              + "cf = count <= " + std::to_string(bits) + " ? ((a >> ("
-             + (left ? std::to_string(bits) + " - count" : "count - 1") + ")) & 1) : 0; "
+             + (left ? std::to_string(bits) + " - count" : "count - 1") + ")) & 1) : "
+             + (arithmetic ? "!!(a & " + sign + "); " : "0; ")
              + "zf = r == 0; sf = !!(r & " + sign + "); pf = parity8((uint8_t)r); "
              + (left ? "if (count == 1) of = sf != cf; "
                      : arithmetic ? "if (count == 1) of = 0; "
                                   : "if (count == 1) of = !!(a & " + sign + "); ")
-             + write(dest, "r") + "} } ";
+             + write(dest, "r") + "} ";
+        if (dest.size == 4 && dest.type == X86_OP_REG) code += "else { " + write(dest, read(dest)) + "} ";
+        code += "} ";
         break;
       }
       case X86_INS_MOVD:
@@ -373,12 +418,12 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
       case X86_INS_SQRTSS: {
         auto value = scalar(x86.operands[1], true);
         value = std::string(ins.id == X86_INS_RSQRTSS ? "aw_reference_rsqrt("
-                          : ins.id == X86_INS_RCPSS ? "aw_reference_rcp(" : "sqrtf(") + value + ")";
+                          : ins.id == X86_INS_RCPSS ? "aw_reference_rcp(" : "aw_x86_sqrtf(") + value + ")";
         code = xmm(x86.operands[0]) + ".f[0] = " + value + "; ";
         break;
       }
       case X86_INS_SQRTSD:
-        code = xmm(x86.operands[0]) + ".d[0] = sqrt(" + scalar(x86.operands[1], false) + "); ";
+        code = xmm(x86.operands[0]) + ".d[0] = aw_x86_sqrt(" + scalar(x86.operands[1], false) + "); ";
         break;
       case X86_INS_MOVDDUP: {
         const auto& source = x86.operands[1];
@@ -391,6 +436,23 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
         break;
       case X86_INS_MOVHLPS:
         code = xmm(x86.operands[0]) + ".q[0] = " + xmm(x86.operands[1]) + ".q[1]; ";
+        break;
+      case X86_INS_CVTDQ2PD: {
+        const auto& source = x86.operands[1];
+        code = "{ XMM a = {0}; ";
+        code += is_xmm(source) ? "a = " + xmm(source) + "; " : "a.q[0] = rd64(" + effective_address(source) + "); ";
+        code += xmm(x86.operands[0]) + " = (XMM){.d={(double)a.i[0], (double)a.i[1]}}; } ";
+        break;
+      }
+      case X86_INS_CVTPD2DQ:
+      case X86_INS_CVTTPD2DQ:
+        code = "{ XMM a = " + read_xmm(x86.operands[1]) + ", r = {0}; "
+             + "for (unsigned i=0; i<2; ++i) r.i[i] = "
+             + (ins.id == X86_INS_CVTPD2DQ ? "cvt_i32(sse_round(c, a.d[i])); " : "cvt_i32(a.d[i]); ")
+             + xmm(x86.operands[0]) + " = r; } ";
+        break;
+      case X86_INS_PEXTRW:
+        code = write(x86.operands[0], xmm(x86.operands[1]) + ".w[" + std::to_string(x86.operands[2].imm & 7) + "]");
         break;
       case X86_INS_CVTPS2DQ:
       case X86_INS_CVTTPS2DQ:
@@ -524,6 +586,12 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
         code += dest + lane + (name.starts_with("psll") ? " <<= n; } " : " >>= n; } ");
         break;
       }
+      case X86_INS_PCMPISTRI:
+        if (x86.operands[2].imm != 0x0d) throw std::runtime_error("Unsupported PCMPISTRI mode");
+        code = "{ AWStringResult r = aw_x86_pcmpistri_words(" + xmm(x86.operands[0]) + ", "
+             + read_xmm(x86.operands[1]) + "); c->rcx = r.index; cf = r.flags & 1; pf = 0; "
+             + "zf = (r.flags >> 6) & 1; sf = (r.flags >> 7) & 1; of = (r.flags >> 11) & 1; } ";
+        break;
       case X86_INS_CPUID:
         code = "cpu_cpuid(c); ";
         break;
@@ -544,19 +612,27 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
              + "a.f[3], b.f[0]" + op + "b.f[1], b.f[2]" + op + "b.f[3]}}; } ";
         break;
       }
+      case X86_INS_AESIMC:
+        code = xmm(x86.operands[0]) + " = aw_x86_aesimc(" + read_xmm(x86.operands[1]) + "); ";
+        break;
       case X86_INS_AESDEC:
       case X86_INS_AESDECLAST:
+        code = xmm(x86.operands[0]) + " = aw_x86_aesdec(" + xmm(x86.operands[0]) + ", "
+             + read_xmm(x86.operands[1]) + ", " + (ins.id == X86_INS_AESDECLAST ? "1" : "0") + "); ";
+        break;
       case X86_INS_AESENC:
       case X86_INS_AESENCLAST:
-      case X86_INS_AESIMC:
       case X86_INS_AESKEYGENASSIST:
         operations.emplace(pc, "bad_insn(c, " + literal(pc) + ", \"" + ins.mnemonic
                                + " " + ins.op_str + "\"); return;");
         continue;
       case X86_INS_ADDPD:
+      case X86_INS_SUBPD:
       case X86_INS_MULPD:
-        code = xmm(x86.operands[0]) + (ins.id == X86_INS_ADDPD ? ".vd += (" : ".vd *= (")
-             + read_xmm(x86.operands[1]) + ").vd; ";
+        code = "{ XMM a = " + xmm(x86.operands[0]) + ", b = " + read_xmm(x86.operands[1]) + "; "
+             + "for (unsigned i=0; i<2; ++i) a.d[i] = aw_x86_binary(a.d[i], b.d[i], '"
+             + (ins.id == X86_INS_ADDPD ? "+" : ins.id == X86_INS_SUBPD ? "-" : "*")
+             + "'); " + xmm(x86.operands[0]) + " = a; } ";
         break;
       case X86_INS_CVTPD2PS:
         code = "{ XMM a = " + read_xmm(x86.operands[1]) + "; "
@@ -595,7 +671,7 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
       case X86_INS_CMPPS: {
         const auto dest = xmm(x86.operands[0]);
         std::string expression;
-        if (name == "sqrtps") expression = "r.f[i] = sqrtf(b.f[i])";
+        if (name == "sqrtps") expression = "r.f[i] = aw_x86_sqrtf(b.f[i])";
         else if (name == "rcpps") expression = "r.f[i] = aw_reference_rcp(b.f[i])";
         else if (name == "minps") expression = "r.f[i] = a.f[i] < b.f[i] ? a.f[i] : b.f[i]";
         else if (name == "maxps") expression = "r.f[i] = a.f[i] > b.f[i] ? a.f[i] : b.f[i]";
@@ -670,7 +746,9 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
         const auto opcode = ins.id;
         const auto op = opcode == X86_INS_ADDPS ? "+" : opcode == X86_INS_SUBPS ? "-"
                       : opcode == X86_INS_MULPS ? "*" : "/";
-        code = xmm(x86.operands[0]) + ".vf " + op + "= (" + read_xmm(x86.operands[1]) + ").vf; ";
+        code = "{ XMM a = " + xmm(x86.operands[0]) + ", b = " + read_xmm(x86.operands[1]) + "; "
+             + "for (unsigned i=0; i<4; ++i) a.f[i] = aw_x86_binaryf(a.f[i], b.f[i], '" + op
+             + "'); " + xmm(x86.operands[0]) + " = a; } ";
         break;
       }
       case X86_INS_CVTSI2SS:
@@ -698,7 +776,9 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
                          : getter + "(" + effective_address(source) + ")";
         const auto op = mnemonic.starts_with("add") ? "+" : mnemonic.starts_with("sub") ? "-"
                       : mnemonic.starts_with("mul") ? "*" : "/";
-        code = xmm(x86.operands[0]) + lane + " " + op + "= " + value + "; ";
+        const auto dest = xmm(x86.operands[0]) + lane;
+        code = dest + " = " + (single ? "aw_x86_binaryf(" : "aw_x86_binary(")
+             + dest + ", " + value + ", '" + op + "'); ";
         break;
       }
       case X86_INS_IDIV:
@@ -797,6 +877,42 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
              + "wrs64(c->rsp, " + literal(next) + "); F_" + hex(dest) + "(c); } ";
         break;
       }
+      case X86_INS_BSF:
+      case X86_INS_BSR: {
+        const auto value = read(x86.operands[1]);
+        const std::string scan = ins.id == X86_INS_BSF ? "__builtin_ctzll(a)" : "63 - __builtin_clzll(a)";
+        code = "{ uint64_t a = " + value + "; zf = a == 0; if (a) { " + write(x86.operands[0], scan) + "} } ";
+        break;
+      }
+      case X86_INS_RCR: {
+        const auto& dest = x86.operands[0];
+        const auto bits = dest.size * 8;
+        code = "{ unsigned count = (" + read(x86.operands[1]) + ") & " + (bits == 64 ? "63" : "31")
+             + "; uint64_t r = " + read(dest) + "; if (count == 1) of = ((r >> " + std::to_string(bits-1)
+             + ") & 1) ^ cf; ";
+        if (bits < 32) code += "count %= " + std::to_string(bits+1) + "; ";
+        code += "while (count--) { unsigned carry = r & 1; r = (r >> 1) | ((uint64_t)cf << "
+              + std::to_string(bits-1) + "); cf = carry; } " + write(dest, "r") + "} ";
+        break;
+      }
+      case X86_INS_XADD: {
+        const auto& dest = x86.operands[0];
+        const auto& source = x86.operands[1];
+        const auto kind = "u" + type(dest.size);
+        const auto sign = literal(uint64_t{1} << (dest.size*8-1));
+        code = "{ " + kind + " b = " + read(source) + ", a = ";
+        if (x86.prefix[0] == X86_PREFIX_LOCK) {
+          if (dest.type != X86_OP_MEM) throw std::runtime_error("Locked XADD requires memory");
+          code += "__atomic_fetch_add((" + kind + "*)(uintptr_t)" + effective_address(dest) + ", b, __ATOMIC_SEQ_CST); ";
+        } else code += read(dest) + "; ";
+        code += kind + " r = a + b; cf = r < a; of = !!((~(a ^ b) & (a ^ r)) & " + sign
+              + "); zf = r == 0; sf = !!(r & " + sign + "); pf = parity8((uint8_t)r); ";
+        if (x86.prefix[0] != X86_PREFIX_LOCK && dest.type == X86_OP_MEM) code += write(dest, "r");
+        code += write(source, "a");
+        if (x86.prefix[0] != X86_PREFIX_LOCK && dest.type == X86_OP_REG) code += write(dest, "r");
+        code += "} ";
+        break;
+      }
       case X86_INS_NOT:
         code = write(x86.operands[0], "~(" + read(x86.operands[0]) + ")");
         break;
@@ -884,15 +1000,17 @@ std::string emit(Decoder& decoder, const Section& section, const aw::Bytes& byte
         const auto width = "u" + type(dest.size);
         const bool left = ins.id == X86_INS_ROL;
         const auto sign = literal(uint64_t{1} << (bits - 1));
-        code = "{ unsigned count = ((unsigned)(" + read(x86.operands[1]) + ") & "
-             + (bits == 64 ? "63" : "31") + ") % " + n + "; if (count) { uint64_t a = (" + width
-             + ")(" + read(dest) + "), r = (" + width + ")((a "
-             + (left ? "<<" : ">>") + " count) | (a " + (left ? ">>" : "<<")
-             + " (" + n + " - count))); cf = "
-             + (left ? "r & 1" : "!!(r & " + sign + ")") + "; if (count == 1) of = "
+        code = "{ unsigned masked = (unsigned)(" + read(x86.operands[1]) + ") & "
+             + (bits == 64 ? "63" : "31") + "; unsigned count = masked % " + n
+             + "; uint64_t a = " + read(dest) + ", r = a; if (masked) { "
+             + "if (count) r = (" + width + ")((a " + (left ? "<<" : ">>")
+             + " count) | (a " + (left ? ">>" : "<<") + " (" + n + " - count))); cf = "
+             + (left ? "r & 1" : "!!(r & " + sign + ")") + "; if (masked == 1) of = "
              + (left ? "!!(r & " + sign + ") != cf"
                      : "((r >> " + std::to_string(bits-1) + ") ^ (r >> " + std::to_string(bits-2) + ")) & 1")
-             + "; " + write(dest, "r") + "} } ";
+             + "; " + write(dest, "r") + "} ";
+        if (dest.size == 4 && dest.type == X86_OP_REG) code += "else { " + write(dest, "a") + "} ";
+        code += "} ";
         break;
       }
       case X86_INS_NEG: {
@@ -1043,7 +1161,7 @@ int main(int argc, char** argv) try {
   if (!metadata.eof() || functions.empty())
     throw std::runtime_error("Invalid function metadata");
   Decoder decoder;
-  std::string generated = "#include \"cpu.h\"\n#include \"x86_estimates.h\"\n";
+  std::string generated = "#include \"cpu.h\"\n#include \"x86_estimates.h\"\n#include \"x86_semantics.h\"\n";
   std::size_t translated = 0, unsupported = 0;
   std::map<std::string, unsigned> blockers;
   uint64_t start, end;
@@ -1071,6 +1189,8 @@ int main(int argc, char** argv) try {
     const std::filesystem::path output(argv[4]);
     if (!std::filesystem::create_directory(output))
       throw std::runtime_error("Translation directory already exists");
+    std::ofstream semantics(output / "x86_semantics.h");
+    if (!(semantics << aw_semantics_source)) throw std::runtime_error("Cannot write instruction helpers");
     std::ofstream estimates(output / "x86_estimates.h");
     if (!(estimates << aw_estimates_source)) throw std::runtime_error("Cannot write estimate helpers");
     std::ofstream code(output / "code_000.c");

@@ -1,2 +1,4 @@
 #pragma once
 inline constexpr char aw_estimates_source[] = R"aw_header(@AW_ESTIMATES_SOURCE@)aw_header";
+
+inline constexpr char aw_semantics_source[] = R"aw_semantics(@AW_SEMANTICS_SOURCE@)aw_semantics";

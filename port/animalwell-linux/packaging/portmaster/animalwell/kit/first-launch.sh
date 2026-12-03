@@ -4,9 +4,13 @@ cd -- "$(dirname -- "$0")"
 kit="$PWD"
 exe="$1"
 destination="$2"
+same_cache_id() {
+    [[ -s cache-id && -f "$1" && -r "$1" ]] &&
+        [[ "$(<cache-id)" == "$(<"$1")" ]]
+}
 ready() {
     [[ -s cache-id && -x "$destination/aw-boot" && -d "$destination/cache" ]] &&
-        cmp -s cache-id "$destination/build-id"
+        same_cache_id "$destination/build-id"
 }
 if [[ "$exe" == --ready ]]; then
     ready
@@ -24,17 +28,17 @@ fi
 # Reuse an existing install when it was made with the same kit.
 legacy="${destination%/*}/local-v2"
 if [[ ! -e "$destination" && -x "$legacy/aw-boot" && -d "$legacy/cache" ]] &&
-    cmp -s cache-id "$legacy/ready"; then
+    same_cache_id "$legacy/ready"; then
     mv -T -- "$legacy" "$destination"
 fi
 if [[ ! -e "$destination/build-id" && -x "$destination/aw-boot" && -d "$destination/cache" ]] &&
-    cmp -s cache-id "$destination/ready"; then
+    same_cache_id "$destination/ready"; then
     mv -- "$destination/ready" "$destination/build-id"
 fi
 
 remove_build_tools() {
     # The launcher still uses the readiness marker and compact shaders.
-    if ! rm -rf -- aw-compile aw-prepare aw-translate cpu.h x86_estimates.h libcapstone.so.5 link metadata.txt \
+    if ! rm -rf -- aw-compile aw-prepare aw-translate cpu.h x86_estimates.h x86_semantics.h libcapstone.so.5 link metadata.txt \
         native-functions.txt ranges.txt toolchain; then
         echo 'The game is ready, but some preparation files could not be removed.' >&2
     fi
