@@ -6,6 +6,8 @@ extern "C" {
 #endif
 int aw_renderer_init(const char *prepared_cache);
 void aw_renderer_shutdown(void);
+void aw_renderer_set_draw_frame(int enabled);
+int aw_renderer_draw_frame(void);
 void aw_renderer_dimensions(unsigned *width, unsigned *height);
 /* The dispatcher owns Win64 return-stack adjustment. */
 int aw_render_call(struct CPU *cpu, size_t full_context_offset);

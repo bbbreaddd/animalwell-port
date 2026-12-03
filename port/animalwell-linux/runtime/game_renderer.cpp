@@ -80,6 +80,7 @@ bool handheld_option(const char *name) {
 
 struct Renderer {
   aw::ProgramBinaryCache program_cache;
+  bool draw_frame = true;
   bool handheld_room = false;
   bool compact_active = false;
   bool defer_targets = aw::handheld_profile() == aw::HandheldProfile::handheld;
@@ -916,6 +917,12 @@ extern "C" int aw_renderer_init(const char *cache) {
     aw_renderer_shutdown();
     return 0;
   }
+}
+extern "C" void aw_renderer_set_draw_frame(int enabled) {
+  renderer->draw_frame = enabled != 0;
+}
+extern "C" int aw_renderer_draw_frame(void) {
+  return renderer->draw_frame;
 }
 extern "C" void aw_renderer_dimensions(unsigned *width, unsigned *height) {
   if (!renderer || !width || !height) {

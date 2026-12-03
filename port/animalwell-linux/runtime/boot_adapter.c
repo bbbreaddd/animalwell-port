@@ -5,6 +5,7 @@
 #include "game_renderer.hpp"
 #include "vorbis_stream.h"
 #include "handheld_profile.hpp"
+#include "frame_clock.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -220,6 +221,20 @@ void aw_boot_run(void *context, unsigned frames) {
           (unsigned long long)rd64((uintptr_t)context + 0xb01c08));
   struct timespec deadline;
   clock_gettime(CLOCK_MONOTONIC, &deadline);
+  unsigned render_fps = 60;
+  if (getenv("AW_RENDER_FPS")) {
+    const char *value = getenv("AW_RENDER_FPS");
+    char *end;
+    unsigned long requested = strtoul(value, &end, 10);
+    if (!*value || *end || requested < 30 || requested > 60) {
+      fprintf(stderr, "AW_RENDER_FPS must be between 30 and 60\n");
+      exit(3);
+    }
+    render_fps = (unsigned)requested;
+  }
+  AwFrameClock frame_clock = {
+      (int64_t)deadline.tv_sec * 1000000000 + deadline.tv_nsec,
+      render_fps, 60 - render_fps, 0};
   const int profile = getenv("AW_PROFILE") != NULL;
   FILE *frame_times = NULL;
   if (getenv("AW_FRAME_TIMES")) {
@@ -233,9 +248,15 @@ void aw_boot_run(void *context, unsigned frames) {
   double profile_start = monotonic_seconds(), update_seconds = 0, present_seconds = 0;
   unsigned measured_frames = 0;
   unsigned logic_ticks = 0;
-  for (unsigned frame = 0; frames==0||frame<frames; ++frame) {
-    double frame_start = frame_times ? monotonic_seconds() : 0;
-    double cpu_start = frame_times ? main_cpu_seconds() : 0;
+  double frame_start = frame_times ? monotonic_seconds() : 0;
+  double cpu_start = frame_times ? main_cpu_seconds() : 0;
+  double frame_update_seconds = 0;
+  for (unsigned frame = 0; frames==0||frame<frames;) {
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    const int draw_frame = aw_frame_clock_step(&frame_clock,
+        (int64_t)now.tv_sec * 1000000000 + now.tv_nsec);
+    aw_renderer_set_draw_frame(draw_frame);
     double update_start = profile || frame_times ? monotonic_seconds() : 0;
     if (!aw_platform_poll())
       break;
@@ -256,34 +277,38 @@ void aw_boot_run(void *context, unsigned frames) {
     if (rd8((uintptr_t)context + 0x89ff6b))
       break;
     double present_start = profile || frame_times ? monotonic_seconds() : 0;
-    if(!aw_render_call(&c,0x238)){fprintf(stderr,"Native presentation callback unavailable\n");exit(3);}
+    if(draw_frame && !aw_render_call(&c,0x238)){fprintf(stderr,"Native presentation callback unavailable\n");exit(3);}
     double present_end = profile || frame_times ? monotonic_seconds() : 0;
+    if (frame_times) frame_update_seconds += present_start-update_start;
     if(profile){
       update_seconds += present_start-update_start;
       present_seconds += present_end-present_start;
-      ++measured_frames;
-      if(measured_frames%60==0)
+      if(draw_frame) ++measured_frames;
+      if(draw_frame && measured_frames%60==0)
         fprintf(stderr,"AW_PROFILE frames=%u ticks=%u fps=%.2f update_ms=%.3f present_ms=%.3f\n",
                 measured_frames,logic_ticks,measured_frames/(monotonic_seconds()-profile_start),
                 update_seconds*1000/measured_frames,present_seconds*1000/measured_frames);
     }
     if(rd8((uintptr_t)context+0x89ff6b))break;
-    if (frame == 0)
+    if (logic_ticks == 1)
       fprintf(stderr, "First translated updateGame returned\n");
-    deadline.tv_nsec += 1000000000L / 60;
-    if (deadline.tv_nsec >= 1000000000) {
-      deadline.tv_nsec -= 1000000000;
-      ++deadline.tv_sec;
-    }
+    deadline.tv_sec = frame_clock.next_tick / 1000000000;
+    deadline.tv_nsec = frame_clock.next_tick % 1000000000;
     clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &deadline, NULL);
-    if (frame_times)
+    if (frame_times && draw_frame) {
       fprintf(frame_times, "%u,%u,%u,%.6f,%.6f,%.6f,%.6f\n", frame, logic_ticks,
               rd32(rd64((uintptr_t)context + 0xb01c08) + 0x93648),
-              (present_start-update_start)*1000,
+              frame_update_seconds*1000,
               (present_end-present_start)*1000,
               (monotonic_seconds()-frame_start)*1000,
               (main_cpu_seconds()-cpu_start)*1000);
+      frame_start = monotonic_seconds();
+      cpu_start = main_cpu_seconds();
+      frame_update_seconds = 0;
+    }
+    if(draw_frame) ++frame;
   }
+  aw_renderer_set_draw_frame(1);
   if (frame_times)
     fclose(frame_times);
   while(exit_callback_count){

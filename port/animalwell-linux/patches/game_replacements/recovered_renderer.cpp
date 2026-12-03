@@ -143,6 +143,15 @@ void clear_backbuffer(void* u) { auto& b=bridge(u); b.arguments(); b.call(0x1a8)
 } // namespace
 
 extern "C" void F_140104830(CPU* c) {
+    static bool pending_reset = false;
+    if (!aw_renderer_draw_frame()) {
+        pending_reset = pending_reset || static_cast<std::uint8_t>(c->r8) != 0;
+        // Scene rendering normally drains these per-tick light queues.
+        wr32(c->rcx+0x19d7a8,0);
+        wr32(c->rcx+0x19d8ac,0);
+        c->rsp+=8;
+        return;
+    }
     Bridge b(*c);
     const bool compact = readable_profile() && aw::readable_scene_supported(
         reinterpret_cast<const void*>(c->rcx), b.geometry());
@@ -151,8 +160,10 @@ extern "C" void F_140104830(CPU* c) {
     const animalwell::FrameCallbacks cb{&b,begin_geometry,pack,end_geometry,upload,constant,
         viewport,scene,credits,pipeline,state,texture,fullscreen,
         count,signed_start,signed_range,upload_texture,presentation,drawable,backbuffer,clear_backbuffer};
-    const animalwell::FrameInputs in{static_cast<std::int32_t>(c->r8),static_cast<std::int32_t>(c->r9),
+    animalwell::FrameInputs in{static_cast<std::int32_t>(c->r8),static_cast<std::int32_t>(c->r9),
         rd8(c->rsp+40),rd8(c->rsp+48),rd64(c->rsp+56),rd64(c->rsp+64),rd8(c->rsp+72)};
+    if (pending_reset) in.scene_mode |= 1;
+    pending_reset = false;
     animalwell::render_frame(cb,reinterpret_cast<void*>(c->rcx),in);
     c->rsp+=8;
 }
