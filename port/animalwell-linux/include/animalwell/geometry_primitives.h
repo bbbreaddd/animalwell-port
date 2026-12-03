@@ -21,6 +21,13 @@ void aw_geometry_write_triangle(const float offset[4], void *output,
     int32_t x2, int32_t y2, int32_t attribute);
 
 
+/* Position-writing part of 0x140001ef0. The two vertices add 0.5 to each
+ * converted coordinate before the rounded translation. Attribute/tail layout
+ * matches write_triangle; output holds 64 bytes and cannot overlap offset. */
+void aw_geometry_write_line(const float offset[4], void *output,
+    int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t attribute);
+
+
 #ifdef __cplusplus
 }
 #endif

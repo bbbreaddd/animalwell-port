@@ -21,7 +21,7 @@ struct Fixture {
   std::array<std::uint64_t, 16> stack{};
   std::array<float, 352> frame{};
   std::uint64_t frame_buffer{}, black{}, white{}, pipeline{}, cyan{},
-      art_texture{};
+      art_texture{}, neutral{};
   Fixture(const char *cache) {
     require(aw_renderer_init(cache) != 0, "renderer init");
     cpu.rsp = reinterpret_cast<std::uintptr_t>(stack.data());
@@ -36,7 +36,7 @@ struct Fixture {
     bind_buffer(3, buffer(atlas.data(), sizeof atlas));
     const std::array<unsigned char, 4> clear{0, 0, 0, 0},
         art{150, 220, 175, 128}, key{0, 255, 255, 255};
-    const auto neutral = texture(clear.data());
+    neutral = texture(clear.data());
     for (unsigned slot = 0; slot < 10; ++slot)
       bind_texture(slot, neutral);
     art_texture = texture(art.data());
@@ -148,11 +148,24 @@ int main(int argc, char **argv) {
       setenv("SDL_VIDEODRIVER", "offscreen", 1);
     Fixture f(argv[1]);
     f.shader(argv[1], 576);
-    const auto outside = f.draw(false, false), fallback = f.draw(true, false),
-               compact = f.draw(true, true);
+    const auto outside = f.draw(false, false);
+    GLint original_program;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &original_program);
+    const auto fallback = f.draw(true, false), compact = f.draw(true, true);
+    GLint compact_program;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &compact_program);
     require(outside == fallback,
             "unsupported-mode fallback must retain canonical pixels");
-    require(outside != compact, "supported mode must select compact material");
+    require(original_program != compact_program,
+            "supported mode must select the compact material program");
+    const std::array<unsigned char, 4> emission{0, 0, 200, 255};
+    f.bind_texture(1, f.texture(emission.data()));
+    const auto lit = f.draw(true, true);
+    const auto sprite_center = (90 * 320 + 160) * 4;
+    require(lit[sprite_center + 2] > compact[sprite_center + 2] &&
+                lit[sprite_center] == compact[sprite_center],
+            "authored blue emission must illuminate compact sprites");
+    f.bind_texture(1, f.neutral);
     require(f.draw(false, true) == outside,
             "compact flag cannot leak outside room");
     f.bind_texture(0, f.cyan);

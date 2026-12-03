@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <utility>
 
 #include "game_renderer.hpp"
@@ -61,6 +62,18 @@ bool draw_visible_bin34(const animalwell::SceneGpu& gpu, const AwGeometryState* 
     }
     if (run_count != 0) gpu.draw_range(gpu.user, first + run_start, run_count);
     return true;
+}
+bool finite_overlay_coordinates(const void* renderer) {
+    const float amplitude = load<float>(renderer, 0x5c0);
+    const float frequency = load<float>(renderer, 0x5c4);
+    const float time = load<float>(renderer, 0x570);
+    constexpr float largest = std::numeric_limits<float>::max();
+    // The fixed quad and main-atlas constants give UVs in [0,1]. Shader580
+    // divides by twice the amplitude, clamps those ratios, then adds a sine
+    // displacement. Exclude zero/subnormal divisors and arithmetic overflow.
+    return std::isnormal(amplitude) && amplitude > 0 && amplitude <= largest / 2 &&
+           std::isfinite(frequency) && std::isfinite(time) &&
+           std::abs(double(frequency)) + std::abs(double(time)) <= double(largest);
 }
 bool visibility_filter_enabled() {
     static const bool enabled = [] {
@@ -196,7 +209,9 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     atlas(); pipeline(0xd68); bin(7);
     pipeline(0xc08); bin(8);
     // Background materials sample queued lights separately; gather them only afterward.
-    texture(0, 0x6c0); target(0x6a0); pipeline(0xf08); draw();
+    texture(0, 0x6c0); target(0x6a0); pipeline(0xf08);
+    // An empty gather adds zero RGB to the already opaque light mask.
+    if (light_count) draw();
     target(0x6f0);
     // Room-authored procedural structures are scenery, independent of effects quality.
     if (load<std::uint8_t>(renderer, 0x19d9d4) & 8) {
@@ -233,7 +248,8 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     texture(1, 0x6a0); pipeline(0xb88); draw();
     if (count(52) > 0) {
         clear(0x6e0); texture(0, 0x6b0); texture(2, 0x6f0); texture(3, 0x6a8);
-        target(0x6e0); pipeline(0xb48); draw(); draw();
+        // On a cleared target, shader583 source-over/MAX-alpha is idempotent.
+        target(0x6e0); pipeline(0xb48); draw();
         texture(0, 0x6e0); target(0x6f0); pipeline(0xe08); draw();
     }
     texture(3, 0x6a8);
@@ -245,7 +261,9 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
 
     // Overlay art is reused only after its original backdrop was consumed.
     clear(0x688); target(0x688); atlas(); pipeline(0xd48); bin(29);
-    target(0x6f0); texture(0, 0x688); pipeline(0xde8); draw();
+    target(0x6f0); texture(0, 0x688); pipeline(0xde8);
+    // Warping a zero RGBA overlay is neutral only for finite coordinates.
+    if (count(29) > 0 || !finite_overlay_coordinates(renderer)) draw();
     if (count(33) > 0) {
         constants(1, 0x788); clear(0x688); target(0x688); atlas();
         texture(2, 0x6f0); pipeline(0xb08); bin(33);

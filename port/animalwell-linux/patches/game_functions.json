@@ -84,6 +84,7 @@
     "1400cb970": "patches/game_replacements/recovered_vines.cpp",
     "140065780": "patches/game_replacements/recovered_environment.cpp",
     "140001e70": "patches/game_replacements/recovered_geometry_leaves.cpp",
+    "140001ef0": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "140002060": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "140002210": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "140018fa0": "patches/game_replacements/recovered_geometry_leaves.cpp",

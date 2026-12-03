@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <map>
 #include <memory>
 #include <set>
@@ -164,9 +165,10 @@ int main() {
             start, original_scene};
         aw::ReadableSceneState history;
         auto render = [&](std::uint32_t reset, std::uint32_t update, std::uint8_t effects,
-                          std::uintptr_t incoming = 0, bool handheld = true) {
+                          std::uintptr_t incoming = 0, bool handheld = true,
+                          const animalwell::SceneLightRange* lights = nullptr) {
             return aw::render_readable_scene(gpu, history, renderer.data(), reset,
-                                            update, nullptr, incoming, effects, handheld);
+                                            update, lights, incoming, effects, handheld);
         };
         setenv("AW_COMPACT_SHADER_DIR", "mock-materials", 1);
         require(aw::readable_scene_supported(renderer.data(), geometry.get()),
@@ -198,11 +200,8 @@ int main() {
                     draw_position(c, 0xc28) < draw_position(c, 0xc48) &&
                     draw_position(c, 0xc48) < draw_position(c, 0xc08),
                 "Visibility packing and blur must precede lighting");
-        require(draw_position(c, 0xe28, 22) < draw_position(c, 0xc08) &&
-                    draw_position(c, 0xc08, 8) < draw_position(c, 0xf08),
-                "Background light must be consumed before queued-light gathering");
-        require(draw_position(c, 0xf08) < draw_position(c, 0xb88),
-                "Light gathering must precede foreground composition");
+        require(draw_position(c, 0xe28, 22) < draw_position(c, 0xc08),
+                "Background material must consume authored emission before drawing");
         require(c.cleared[handle_base + 0x6a0] == 1,
                 "Authored light mask must clear reused visibility scratch only once");
         for (unsigned removed : {0xd08, 0xd28, 0xea8, 0xf28, 0xf48})
@@ -234,6 +233,32 @@ int main() {
                     draw_position(c, 0xb88) < draw_position(c, 0xb48) &&
                     draw_position(c, 0xb48) < draw_position(c, 0xb28, 32),
                 "Backdrop or model composition is missing or out of order");
+
+        require(std::count_if(c.draws.begin(), c.draws.end(), [](const Draw& draw) {
+                    return draw.bin == -1 && draw.pipeline == 0xb48;
+                }) == 1, "UV composition must draw once on the cleared target");
+
+        std::array<animalwell::SceneLightRange, 16> lights;
+        lights.fill({0, 3});
+        for (const int requested : {0, 1, 16, 17, -1}) {
+            all_bins(c);
+            put(renderer.data(), 0x19d7a8, std::int32_t(requested));
+            put(renderer.data(), 0x19d8ac, std::int32_t{0});
+            render(0, 1, 0, 0, true, lights.data());
+            const unsigned emitted = unsigned(std::clamp(requested, 0, 16));
+            const auto gathers = std::count_if(c.draws.begin(), c.draws.end(), [](const Draw& draw) {
+                return draw.bin == -1 && draw.pipeline == 0xf08;
+            });
+            require(c.drawn_bins[35] == emitted && gathers == (emitted ? 1 : 0),
+                    "Light gathering must follow the emitted atlas range count");
+            require(c.cleared[handle_base + 0x6a0] == 1 && c.drawn_bins[22] == 1,
+                    "Empty lights must retain the opaque-black clear and emissive fixtures");
+            if (emitted)
+                require(draw_position(c, 0xdc8, 35) < draw_position(c, 0xf08) &&
+                            draw_position(c, 0xc08, 8) < draw_position(c, 0xf08) &&
+                            draw_position(c, 0xf08) < draw_position(c, 0xb88),
+                        "Queued lights must gather after background rendering");
+        }
 
         // Exercise ordering across optional reflection, distortion, mosaic and
         // inversion. Moving visibility directly into final grading would fail.
@@ -305,6 +330,50 @@ int main() {
             } else {
                 check_fallback(0, 1, std::uint8_t(scenario % 3), true, false);
             }
+        }
+
+        // Empty overlays are neutral only in the shader's finite-coordinate
+        // domain; a live overlay and the separate ghost overlay must remain.
+        struct OverlayCase { float amplitude, frequency, time; bool omit; };
+        constexpr float largest = std::numeric_limits<float>::max();
+        constexpr float infinity = std::numeric_limits<float>::infinity();
+        constexpr float nan = std::numeric_limits<float>::quiet_NaN();
+        const OverlayCase overlay_cases[]{
+            {0.05f, 100.0f, 17.0f, true},
+            {std::numeric_limits<float>::min(), 0, 0, true},
+            {largest / 2, 0, 0, true},
+            {0.05f, largest / 2, largest / 2, true},
+            {0, 100, 17, false}, {-0.05f, 100, 17, false},
+            {std::numeric_limits<float>::denorm_min(), 100, 17, false},
+            {largest, 100, 17, false}, {infinity, 100, 17, false},
+            {nan, 100, 17, false}, {0.05f, nan, 17, false},
+            {0.05f, 100, nan, false}, {0.05f, infinity, 17, false},
+            {0.05f, 100, infinity, false},
+            {0.05f, largest, largest, false},
+        };
+        setenv("AW_COMPACT_SHADER_DIR", "mock-materials", 1);
+        for (const auto& test : overlay_cases) {
+            all_bins(c); c.counts[29] = 0; c.counts[33] = 0;
+            put(renderer.data(), 0x5c0, test.amplitude);
+            put(renderer.data(), 0x5c4, test.frequency);
+            put(renderer.data(), 0x570, test.time);
+            render(0, 1, 0);
+            const auto draws = std::count_if(c.draws.begin(), c.draws.end(), [](const Draw& d) {
+                return d.bin == -1 && d.pipeline == 0xde8;
+            });
+            require(draws == (test.omit ? 0 : 1), "Empty overlay finite-domain guard is incorrect");
+        }
+        put(renderer.data(), 0x5c0, 0.05f);
+        put(renderer.data(), 0x5c4, 100.0f);
+        put(renderer.data(), 0x570, 17.0f);
+        for (const auto live_bin : {29u, 33u}) {
+            all_bins(c); c.counts[29] = 0; c.counts[33] = 0;
+            c.counts[live_bin] = 3;
+            render(0, 1, 0);
+            const auto draws = std::count_if(c.draws.begin(), c.draws.end(), [](const Draw& d) {
+                return d.bin == -1 && d.pipeline == 0xde8;
+            });
+            require(draws == 1, "Live or ghost overlay composition was removed");
         }
 
         // A paused canonical scene must have defined textures immediately, while

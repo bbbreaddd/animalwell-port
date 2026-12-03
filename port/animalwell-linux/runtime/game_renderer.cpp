@@ -48,6 +48,8 @@ struct Pipeline {
   std::unique_ptr<Pipeline> compact;
   std::unique_ptr<Pipeline> full_quality;
   bool sampler_units_initialized = false;
+  bool coordinate_uniforms_initialized = false;
+  std::array<float, 5> coordinate_uniforms{};
   GLint active_lights = -1;
   int previous_active_lights = -1;
   size_t blend;
@@ -127,6 +129,12 @@ struct Renderer {
   std::array<GLuint, 2> samplers{};
   std::array<GLuint, 24> uniform_bindings{};
   std::array<GLuint, 32> sampler_bindings{};
+  std::array<GLuint, 32> texture_bindings{};
+  std::array<bool, 32> texture_binding_valid{};
+  unsigned active_texture_unit = UINT32_MAX;
+  bool coordinates_initialized = false;
+  std::array<GLint, 4> applied_viewport{}, applied_scissor{};
+  GLuint vertex_layout_buffer = 0;
   Pipeline *pipeline = nullptr;
   Pipeline *canonical_pipeline = nullptr;
   unsigned primitive = 0;
@@ -468,23 +476,38 @@ void apply_coordinates(Renderer &r) {
   float sx = r.target ? float(r.target->physical_width) / width : 1.0f;
   float sy = r.target ? float(r.target->physical_height) / height : 1.0f;
   if (r.pipeline) {
-    glUniform2f(r.pipeline->fragment_scale, 1.0f / sx, 1.0f / sy);
-    glUniform1f(r.pipeline->clip_y, r.target ? -1.0f : 1.0f);
-    glUniform2f(r.pipeline->fragment_y, r.target ? 0.0f : float(height),
-                r.target ? 1.0f : -1.0f);
+    const std::array<float, 5> values{1.0f / sx, 1.0f / sy,
+        r.target ? -1.0f : 1.0f, r.target ? 0.0f : float(height),
+        r.target ? 1.0f : -1.0f};
+    if (!r.pipeline->coordinate_uniforms_initialized ||
+        r.pipeline->coordinate_uniforms != values) {
+      if (r.pipeline->fragment_scale >= 0)
+        glUniform2f(r.pipeline->fragment_scale, values[0], values[1]);
+      glUniform1f(r.pipeline->clip_y, values[2]);
+      if (r.pipeline->fragment_y >= 0)
+        glUniform2f(r.pipeline->fragment_y, values[3], values[4]);
+      r.pipeline->coordinate_uniforms = values;
+      r.pipeline->coordinate_uniforms_initialized = true;
+    }
   }
   const auto &v = r.viewport;
   int y = r.target ? int(v[1]) : height - int(v[1] + v[3]);
   int x0 = int(std::lround(v[0] * sx)), x1 = int(std::lround((v[0] + v[2]) * sx));
   int y0 = int(std::lround(y * sy)), y1 = int(std::lround((y + v[3]) * sy));
-  if (sx == 1.0f && sy == 1.0f) {
-    glViewport(int(v[0]), y, int(v[2]), int(v[3]));
-    glScissor(int(v[0]), y, int(v[0] + v[2]) - int(v[0]),
-              int(v[1] + v[3]) - int(v[1]));
-  } else {
-    glViewport(x0, y0, x1 - x0, y1 - y0);
-    glScissor(x0, y0, x1 - x0, y1 - y0);
-  }
+  const std::array<GLint, 4> viewport = sx == 1.0f && sy == 1.0f
+      ? std::array<GLint, 4>{int(v[0]), y, int(v[2]), int(v[3])}
+      : std::array<GLint, 4>{x0, y0, x1 - x0, y1 - y0};
+  const std::array<GLint, 4> scissor = sx == 1.0f && sy == 1.0f
+      ? std::array<GLint, 4>{int(v[0]), y, int(v[0] + v[2]) - int(v[0]),
+                           int(v[1] + v[3]) - int(v[1])}
+      : viewport;
+  if (!r.coordinates_initialized || r.applied_viewport != viewport)
+    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
+  if (!r.coordinates_initialized || r.applied_scissor != scissor)
+    glScissor(scissor[0], scissor[1], scissor[2], scissor[3]);
+  r.applied_viewport = viewport;
+  r.applied_scissor = scissor;
+  r.coordinates_initialized = true;
   glEnable(GL_SCISSOR_TEST);
 }
 void apply_bindings(Renderer &r) {
@@ -510,7 +533,7 @@ void apply_bindings(Renderer &r) {
       if (b->bytes.size() < binding.size)
         throw std::runtime_error(
             "Constant buffer is smaller than shader declaration");
-      if (!r.handheld_room || r.uniform_bindings[binding.binding] != b->gpu) {
+      if (r.uniform_bindings[binding.binding] != b->gpu) {
         glBindBufferBase(GL_UNIFORM_BUFFER, binding.binding, b->gpu);
         r.uniform_bindings[binding.binding] = b->gpu;
       }
@@ -518,14 +541,23 @@ void apply_bindings(Renderer &r) {
   }
   for (const auto &binding : r.pipeline->samplers) {
     auto *t = r.bound_textures[binding.texture];
-    glActiveTexture(GL_TEXTURE0 + binding.unit);
-    glBindTexture(GL_TEXTURE_2D, t ? t->texture : 0);
+    const GLuint texture = t ? t->texture : 0;
+    if (!r.texture_binding_valid.at(binding.unit) ||
+        r.texture_bindings.at(binding.unit) != texture) {
+      if (r.active_texture_unit != binding.unit) {
+        glActiveTexture(GL_TEXTURE0 + binding.unit);
+        r.active_texture_unit = binding.unit;
+      }
+      glBindTexture(GL_TEXTURE_2D, texture);
+      r.texture_bindings.at(binding.unit) = texture;
+      r.texture_binding_valid.at(binding.unit) = true;
+    }
     const auto sampler = r.samplers[binding.sampler];
-    if (!r.handheld_room || r.sampler_bindings.at(binding.unit) != sampler) {
+    if (r.sampler_bindings.at(binding.unit) != sampler) {
       glBindSampler(binding.unit, sampler);
       r.sampler_bindings.at(binding.unit) = sampler;
     }
-    if (!r.handheld_room || !r.pipeline->sampler_units_initialized)
+    if (!r.pipeline->sampler_units_initialized)
       glUniform1i(binding.location, binding.unit);
   }
   r.pipeline->sampler_units_initialized = true;
@@ -743,10 +775,13 @@ void draw(Renderer &r, GLuint buffer, unsigned first, unsigned count) {
   }
   apply_bindings(r);
   glBindVertexArray(r.vao);
-  glBindBuffer(GL_ARRAY_BUFFER, buffer);
-  glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 32, nullptr);
-  glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, 32,
-                        reinterpret_cast<void *>(16));
+  if (r.vertex_layout_buffer != buffer) {
+    glBindBuffer(GL_ARRAY_BUFFER, buffer);
+    glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 32, nullptr);
+    glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, GL_TRUE, 32,
+                          reinterpret_cast<void *>(16));
+    r.vertex_layout_buffer = buffer;
+  }
   glDrawArrays(r.primitive ? GL_LINES : GL_TRIANGLES, first, count);
   if (r.target)
     r.target->stored_zero = false;
@@ -816,6 +851,8 @@ void allocate_texture(Texture &t, unsigned w, unsigned h, unsigned format,
   t.format = format;
   t.stored_zero = false;
   glGenTextures(1, &t.texture);
+  // Resource operations bind on the current unit outside apply_bindings().
+  if (renderer) renderer->texture_binding_valid.fill(false);
   glBindTexture(GL_TEXTURE_2D, t.texture);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
@@ -947,6 +984,7 @@ extern "C" void aw_renderer_handheld_room(int active) {
       aw::readable_profile_active();
   if (r.handheld_room == reduced) return;
   std::lock_guard lock(r.mutex);
+  r.texture_binding_valid.fill(false);
   GLint binding;
   glGetIntegerv(GL_TEXTURE_BINDING_2D, &binding);
   for (auto& t : r.textures) {
@@ -1384,6 +1422,7 @@ extern "C" int aw_render_call(CPU *c, size_t offset) {
             "RGBA upload into a render target is unsupported");
       unsigned width = uint32_t(c->r8), height = uint32_t(c->r9);
       const void *pixels = reinterpret_cast<const void *>(c->rdx);
+      r.texture_binding_valid.fill(false);
       if (width == aw::le(t.descriptor, 0, 2) &&
           height == aw::le(t.descriptor, 2, 2)) {
         glBindTexture(GL_TEXTURE_2D, t.texture);

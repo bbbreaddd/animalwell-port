@@ -13,4 +13,12 @@ void* emit_radial_geometry(AwGeometryState*,std::int32_t x,std::int32_t y,
 // 0x1400191e0. Truncate each float coordinate separately, then emit the same
 // fan with radius duplicated on both axes. Invalid x86 conversions use INT_MIN.
 void* emit_radial_geometry(AwGeometryState*,float x,float y,std::int32_t radius);
+
+// For the audited note renderer's all-zero RGBA fan in bin 34, retain at most
+// one degenerate triangle so the logical nonempty condition stays true while
+// avoiding invisible fan construction and upload. False means no mutation and
+// the caller must use its existing path. Call-site/profile eligibility belongs
+// to the wrapper, not this geometry helper; other radial producers must not use
+// this shortcut merely because their attribute happens to be zero.
+bool collapse_zero_radial_geometry(AwGeometryState*);
 }

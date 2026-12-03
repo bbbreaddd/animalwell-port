@@ -29,3 +29,15 @@ void aw_geometry_write_triangle(const float offset[4], void *output,
         write_vertex(bytes + i * 0x20, position, attribute);
     }
 }
+
+void aw_geometry_write_line(const float offset[4], void *output,
+    int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t attribute) {
+    const int32_t coordinates[2][2] = {{x0,y0},{x1,y1}};
+    uint8_t *bytes = output;
+    for (unsigned i = 0; i < 2; ++i) {
+        const float x = (float)coordinates[i][0] + 0.5f;
+        const float y = (float)coordinates[i][1] + 0.5f;
+        const float position[4] = {x + offset[0], y + offset[1], 0.0f, 0.0f};
+        write_vertex(bytes + i * 0x20, position, attribute);
+    }
+}
