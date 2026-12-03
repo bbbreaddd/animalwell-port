@@ -2,6 +2,7 @@
 #include "animalwell/geometry_queries.h"
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -26,6 +27,16 @@ bool visibility_filter_enabled() {
     }();
     return enabled;
 }
+}
+
+std::int32_t aw::readable_light_vertex_count(const AwGeometryState& geometry) {
+    const auto count = std::bit_cast<std::int32_t>(geometry.counts[34]);
+    if (count <= 0) return count;
+    // This bin uses an additive atlas material: zero vertex colors contribute nothing.
+    for (auto* block = geometry.heads[34]; block; block = block->next)
+        for (std::int32_t offset = 0; offset < block->used_bytes; offset += 32)
+            if (load<std::uint32_t>(block->vertices + offset, 16) != 0) return count;
+    return 0;
 }
 
 bool aw::readable_scene_supported(const void* renderer, const AwGeometryState* geometry) {
@@ -118,6 +129,7 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     }
     if (light_count) gpu.viewport(gpu.user, 0, 0, 320, 180);
     clear(0x6a0); texture(0, 0x6c0); target(0x6a0); pipeline(0xf08); draw();
+    atlas(); pipeline(0xe28); bin(22);
     clear(0x6b8);
     // Retain authored backdrop geometry and the UV masks used by scene models.
     clear(0x6a8); clear(0x6b0);

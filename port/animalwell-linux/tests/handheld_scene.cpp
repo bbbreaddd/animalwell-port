@@ -146,6 +146,27 @@ int main() {
     try {
         std::vector<std::byte> renderer(0x1a0000);
         auto geometry = std::make_unique<AwGeometryState>();
+        AwVertexBlock dark{}, colored{};
+        dark.used_bytes = colored.used_bytes = 3 * 32;
+        dark.next = &colored;
+        geometry->heads[34] = &dark;
+        geometry->counts[34] = 6;
+        require(aw::readable_light_vertex_count(*geometry) == 0,
+                "Zero-colored light geometry should not be submitted");
+        put(&colored.vertices[2 * 32], 16, std::uint32_t{0x01000000});
+        require(aw::readable_light_vertex_count(*geometry) == 6 && geometry->counts[34] == 6,
+                "Colored effects in later blocks must survive without changing geometry");
+        put(&colored.vertices[2 * 32], 16, std::uint32_t{1});
+        require(aw::readable_light_vertex_count(*geometry) == 6,
+                "Zero-alpha geometry with nonzero RGB must be retained conservatively");
+        put(&colored.vertices[2 * 32], 16, std::uint32_t{0});
+        require(aw::readable_light_vertex_count(*geometry) == 0,
+                "Light visibility must reflect changed geometry on paused frames");
+        geometry->counts[34] = 0xffffffffu;
+        require(aw::readable_light_vertex_count(*geometry) == -1,
+                "Signed negative bin counts must be preserved");
+        geometry->heads[34] = nullptr;
+        geometry->counts[34] = 0;
         // Encode layout offsets into otherwise opaque, fake resource handles.
         for (unsigned offset = 0x600; offset <= 0xf98; offset += 8)
             put(renderer.data(), offset, handle_base + offset);
@@ -172,12 +193,12 @@ int main() {
         put(renderer.data(), 0x19d8ac, std::uint32_t{1});
         auto result = render(0, 0, 1, 0x777);
         require(result == c.target, "Returned scene differs from final bound target");
-        for (unsigned bin : {0, 1, 2, 3, 7, 8, 10, 13, 15, 16, 18, 21, 23, 24,
+        for (unsigned bin : {0, 1, 2, 3, 7, 8, 10, 13, 15, 16, 18, 21, 22, 23, 24,
                              25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 40, 49, 50, 51})
             require(c.drawn_bins[bin] == 1, "Visible single-use bin missing or duplicated");
         for (unsigned bin : {9, 11, 12, 14, 17, 19, 20})
             require(c.drawn_bins[bin] == 2, "Raw coverage or material sprite bin missing");
-        for (unsigned bin : {4, 5, 6, 22, 35, 37, 38, 39, 41, 42, 43, 44,
+        for (unsigned bin : {4, 5, 6, 35, 37, 38, 39, 41, 42, 43, 44,
                              45, 46, 47, 48, 52})
             require(c.drawn_bins[bin] == 0, "Removed effect or frame-owned UI bin drawn");
         require(draw_position(c, 0xc08) < draw_position(c, 0xd68, 7) &&

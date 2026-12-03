@@ -66,6 +66,12 @@ void fullscreen(void* u) { auto& b=bridge(u); b.arguments(); b.call(0x210); }
 void range(void* u,std::uint32_t first,std::uint32_t count) {
     auto& b=bridge(u); b.arguments(first,count); b.call(0x208);
 }
+void readable_range(void* u,std::uint32_t first,std::uint32_t count) {
+    const auto* geometry = bridge(u).geometry();
+    if (first == geometry->starts[34] && count == geometry->counts[34] &&
+            aw::readable_light_vertex_count(*geometry) == 0) return;
+    range(u, first, count);
+}
 void signed_range(void* u,std::int32_t first,std::int32_t count) {
     range(u,static_cast<std::uint32_t>(first),static_cast<std::uint32_t>(count));
 }
@@ -95,7 +101,7 @@ std::uintptr_t scene(void* u,void* renderer,std::int32_t reset,std::int32_t upda
                      std::uintptr_t lights,
                      std::uintptr_t incoming,std::uint8_t effects) {
     const SceneGpu cb{u,clear_target,target,pipeline,state,texture,constant,
-                      fullscreen,range,viewport,count,start,original_scene};
+                      fullscreen,readable_range,viewport,count,start,original_scene};
     static thread_local aw::ReadableSceneState history;
     const bool readable = readable_profile();
     const bool compact = readable && aw::readable_scene_supported(renderer, bridge(u).geometry());
