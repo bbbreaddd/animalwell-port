@@ -23,7 +23,7 @@ int main(int argc, char **argv) {
       if (!fs::create_directory(root))
         throw std::runtime_error("Shader output directory already exists");
       try {
-        const auto assets = aw::extract_assets(exe);
+        const auto assets = aw::extract_assets(exe, true);
         aw::translate_shaders(assets, root, false);
         std::string digests;
         for (unsigned id = 543; id <= 587; ++id)

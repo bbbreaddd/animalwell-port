@@ -21,7 +21,7 @@ struct Asset {
 std::optional<Bytes> decrypt(std::span<const uint8_t> data,
                              const std::array<uint8_t, 16> &key);
 Bytes read_executable(const std::filesystem::path &exe);
-std::vector<Asset> extract_assets(std::span<const uint8_t> exe);
+std::vector<Asset> extract_assets(std::span<const uint8_t> exe, bool shaders_only = false);
 void translate_shaders(std::span<const Asset> assets,
                        const std::filesystem::path &output, bool write_spirv = true);
 } // namespace aw

@@ -138,7 +138,7 @@ Bytes read_executable(const std::filesystem::path &path) {
     throw std::runtime_error("Invalid AMD64 PE image");
   return exe;
 }
-std::vector<Asset> extract_assets(std::span<const uint8_t> b) {
+std::vector<Asset> extract_assets(std::span<const uint8_t> b, bool shaders_only) {
   auto pe = le(b, 0x3c, 4);
   auto count = le(b, pe + 6, 2), table = pe + 24 + le(b, pe + 20, 2),
        base = le(b, pe + 48, 8);
@@ -164,15 +164,22 @@ std::vector<Asset> extract_assets(std::span<const uint8_t> b) {
   assets.reserve(676);
   for (size_t id = 0; id < 676; ++id) {
     auto record = records.subspan(id * 48, 48);
+    if (shaders_only && record[0] != 7) {
+      // Keep shader IDs stable without copying or decrypting unrelated assets.
+      assets.push_back({record[0], {}});
+      continue;
+    }
     auto data = range(le(record, 8, 8), le(record, 16, 4));
     assets.push_back({record[0], (record[0] & 192) == 64
                                     ? decode(data)
                                     : Bytes(data.begin(), data.end())});
   }
-  for (int id : {300, 157, 193, 52, 222}) {
-    const auto &m = assets[id].bytes;
-    if (le(m, 0, 4) != 0xf00dcafe || 16 + le(m, 4, 2) * 7048 > m.size())
-      throw std::runtime_error("Invalid map payload");
+  if (!shaders_only) {
+    for (int id : {300, 157, 193, 52, 222}) {
+      const auto &m = assets[id].bytes;
+      if (le(m, 0, 4) != 0xf00dcafe || 16 + le(m, 4, 2) * 7048 > m.size())
+        throw std::runtime_error("Invalid map payload");
+    }
   }
   return assets;
 }
