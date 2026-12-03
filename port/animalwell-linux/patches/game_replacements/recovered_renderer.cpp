@@ -152,6 +152,8 @@ extern "C" void F_140104830(CPU* c) {
         c->rsp+=8;
         return;
     }
+    const auto current_scene = rd64(0x142d285f8ull);
+    aw_renderer_intro_scene(current_scene && rd32(current_scene + 0x754cc) == 1);
     Bridge b(*c);
     const bool compact = readable_profile() && aw::readable_scene_supported(
         reinterpret_cast<const void*>(c->rcx), b.geometry());

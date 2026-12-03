@@ -45,6 +45,7 @@ struct Pipeline {
   unsigned asset = 0;
   GLint clip_y = -1, fragment_y = -1, fragment_scale = -1;
   std::unique_ptr<Pipeline> finite_field;
+  std::unique_ptr<Pipeline> intro_field;
   std::unique_ptr<Pipeline> compact;
   std::unique_ptr<Pipeline> full_quality;
   bool sampler_units_initialized = false;
@@ -85,6 +86,7 @@ struct Renderer {
   bool draw_frame = true;
   bool handheld_room = false;
   bool compact_active = false;
+  bool intro_scene = false;
   bool defer_targets = aw::handheld_profile() == aw::HandheldProfile::handheld;
   bool defer_clear = std::getenv("AW_DEFER_CLEAR") != nullptr ||
                      aw::handheld_profile() == aw::HandheldProfile::handheld;
@@ -190,7 +192,9 @@ void fence_vbo(Renderer &r) {
   if (!fence) throw std::runtime_error("Cannot fence VBO ring slot");
 }
 
-std::string finite_generated_field(const std::string &source) {
+enum class FieldMode { original, finite, intro };
+
+std::string finite_generated_field(const std::string &source, FieldMode mode) {
   // The generated shader inlines the distance field four times, each with
   // seven cylinder distances and 28 smooth unions. Leave shading math strict.
   constexpr std::string_view smooth_union = " * 0.012500000186264514923095703125 + ";
@@ -230,16 +234,61 @@ std::string finite_generated_field(const std::string &source) {
   result.reserve(source.size());
   for (const auto &line : lines)
     result += line + '\n';
+  if (mode != FieldMode::intro) return result;
+  // Keep the authored primitive order, step count and shading unchanged.
+  const auto field_begin = result.find("        vec3 _120 = -_7826.xyz;");
+  const auto field_end = result.find("        vec4 _8714 = _11520;", field_begin);
+  const auto normal_begin = result.find("            vec3 _1967 = ", field_end);
+  const auto normal_end = result.find("            vec3 _7348 = ", normal_begin);
+  if (field_begin == std::string::npos || field_end == std::string::npos ||
+      normal_begin == std::string::npos || normal_end == std::string::npos)
+    throw std::runtime_error("544.glsl: unrecognized field evaluation sites");
+  result.replace(normal_begin, normal_end - normal_begin,
+      "            vec4 _5491;\n"
+      "            _5491.x = aw_field(_7826.xyz + vec3(0.5, 0.0, 0.0));\n"
+      "            _5491.y = aw_field(_7826.xyz + vec3(0.0, 0.5, 0.0));\n"
+      "            _5491.z = aw_field(_7826.xyz + vec3(0.0, 0.0, 0.5));\n");
+  result.replace(field_begin, field_end - field_begin,
+      "        float _1945 = aw_field(_7826.xyz);\n");
+  const auto main = result.find("void main()");
+  result.insert(main, R"GLSL(
+float aw_field(vec3 at) {
+    float total = 10000.0;
+    for (int i = 0; i < 7; ++i) {
+        vec3 delta = vec3(float(i) * 54.0, 0.0, 100.0) - at;
+        float distance = max(sqrt(dot(delta.xz, delta.xz)) + (-15.0), abs(delta.y) + (-180.0));
+        float overlap = max(20.0 - abs((-total) + distance), 0.0);
+        total = (-(overlap * overlap)) * 0.012500000186264514923095703125 + min(distance, total);
+    }
+    for (int group = 0; group < 7; ++group) {
+        int base = 24 + group * 3;
+        vec4 a = cb0_0._m0[base], b = cb0_0._m0[base + 1], c = cb0_0._m0[base + 2];
+        float nearest_x = min(abs(a.x - at.x), min(abs(b.x - at.x), abs(c.x - at.x)));
+        float bound = nearest_x - max(a.w, max(b.w, c.w));
+        // The union's support is 20. Within these bounds, one extra unit
+        // conservatively covers floating-point error in the distance bound.
+        if (nearest_x <= 32768.0 && abs(total) <= 32768.0 && bound > total + 21.0) continue;
+        for (int j = 0; j < 3; ++j) {
+            vec4 sphere = j == 0 ? a : (j == 1 ? b : c);
+            vec3 delta = (-at) + sphere.xyz;
+            float distance = sqrt(dot(delta, delta)) + (-sphere.w);
+            float overlap = max(20.0 - abs((-total) + distance), 0.0);
+            total = (-(overlap * overlap)) * 0.012500000186264514923095703125 + min(distance, total);
+        }
+    }
+    return total;
+}
+)GLSL");
   return result;
 }
 
-std::string shader_source(GLenum type, const std::filesystem::path &path, bool reduced = false, bool finite_field = false) {
+std::string shader_source(GLenum type, const std::filesystem::path &path, bool reduced = false, FieldMode field = FieldMode::original) {
   auto data = aw::read(path);
   std::string adjusted(reinterpret_cast<const char *>(data.data()), data.size());
   if (type == GL_FRAGMENT_SHADER && path.filename() == "544.glsl" &&
-      finite_field) {
+      field != FieldMode::original) {
     if (adjusted.find("#ifdef AW_FINITE_FIELD") == std::string::npos) {
-      adjusted = finite_generated_field(adjusted);
+      adjusted = finite_generated_field(adjusted, field);
     } else {
       const auto version = adjusted.find('\n');
       if (version == std::string::npos)
@@ -346,9 +395,9 @@ GLuint link_sources(Renderer &r, const std::filesystem::path &fragment_path,
   glDeleteShader(ps);
   return program;
 }
-GLuint link(Renderer &r, unsigned asset, bool reduced, bool finite_field) {
+GLuint link(Renderer &r, unsigned asset, bool reduced, FieldMode field) {
   const auto path = r.cache / (std::to_string(asset) + ".glsl");
-  return link_sources(r, path, shader_source(GL_FRAGMENT_SHADER, path, reduced, finite_field));
+  return link_sources(r, path, shader_source(GL_FRAGMENT_SHADER, path, reduced, field));
 }
 template <class T>
 T &handle(const std::vector<std::unique_ptr<T>> &objects, uint64_t pointer) {
@@ -406,13 +455,13 @@ unsigned shader_asset(Renderer &r, uint64_t pointer, uint32_t size) {
 std::unique_ptr<Pipeline> build_pipeline(Renderer &r, unsigned asset,
                                          uint64_t blend, unsigned format,
                                          unsigned primitive, bool reduced,
-                                         bool finite_field = false) {
+                                         FieldMode field = FieldMode::original) {
   auto p = std::make_unique<Pipeline>();
   p->asset = asset;
   p->blend = blend;
   p->format = format;
   p->primitive = primitive;
-  p->program = link(r, asset, reduced, finite_field);
+  p->program = link(r, asset, reduced, field);
   try {
     p->clip_y = glGetUniformLocation(p->program, "aw_clip_y");
     p->fragment_y = glGetUniformLocation(p->program, "aw_fragment_y");
@@ -431,6 +480,7 @@ std::unique_ptr<Pipeline> build_pipeline(Renderer &r, unsigned asset,
 void delete_pipeline(const Pipeline &p) {
   if (p.compact) glDeleteProgram(p.compact->program);
   if (p.finite_field) glDeleteProgram(p.finite_field->program);
+  if (p.intro_field) glDeleteProgram(p.intro_field->program);
   if (p.full_quality) glDeleteProgram(p.full_quality->program);
   glDeleteProgram(p.program);
 }
@@ -445,7 +495,7 @@ std::unique_ptr<Pipeline> create_pipeline(Renderer &r, uint64_t shader_index,
   auto p = build_pipeline(r, asset, blend, format, primitive, reduced);
   try {
     if (asset == 544 && r.finite_field)
-      p->finite_field = build_pipeline(r, asset, blend, format, primitive, reduced, true);
+      p->finite_field = build_pipeline(r, asset, blend, format, primitive, reduced, FieldMode::finite);
     p->compact = create_compact_pipeline(r, *p);
   } catch (...) {
     delete_pipeline(*p);
@@ -769,7 +819,10 @@ void draw(Renderer &r, GLuint buffer, unsigned first, unsigned count) {
         aw::finite_field_quad(std::as_bytes(std::span(target->bytes)),
             std::as_bytes(std::span(atlas->bytes)),
             {reinterpret_cast<const std::byte *>(0x14209b600ull), 192})) {
-      r.pipeline = r.pipeline->finite_field.get();
+      if (r.intro_scene && !r.pipeline->intro_field)
+        r.pipeline->intro_field = build_pipeline(r, r.pipeline->asset, r.pipeline->blend,
+            r.pipeline->format, r.pipeline->primitive, true, FieldMode::intro);
+      r.pipeline = r.intro_scene ? r.pipeline->intro_field.get() : r.pipeline->finite_field.get();
       glUseProgram(r.pipeline->program);
     }
   }
@@ -975,6 +1028,11 @@ extern "C" void aw_renderer_dimensions(unsigned *width, unsigned *height) {
   }
   *width = unsigned(w);
   *height = unsigned(h);
+}
+extern "C" void aw_renderer_intro_scene(int active) {
+  if (!renderer || std::this_thread::get_id() != renderer->owner)
+    std::abort();
+  renderer->intro_scene = active != 0 && aw::readable_profile_active();
 }
 extern "C" void aw_renderer_handheld_room(int active) {
   if (!renderer || std::this_thread::get_id() != renderer->owner)
