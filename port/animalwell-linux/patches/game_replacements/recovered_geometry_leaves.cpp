@@ -1,9 +1,12 @@
+#include "animalwell/shadow_geometry.hpp"
 #include "animalwell/geometry_emit.h"
 #include "animalwell/geometry_primitives.h"
 #include "animalwell/light_environment.hpp"
 #include "animalwell/radial_geometry.hpp"
 #include "handheld_profile.hpp"
 #include "cpu.h"
+
+#include <bit>
 #include <cstring>
 #include <cfenv>
 #include <cmath>
@@ -132,4 +135,28 @@ extern "C" void __wrap_F_140018fa0(CPU* cpu) {
         static_cast<std::int32_t>(cpu->rdx), static_cast<std::int32_t>(cpu->r8),
         static_cast<std::int32_t>(cpu->r9));
     cpu->rsp += 8;
+}
+
+extern "C" void __real_F_140018600(CPU*);
+extern "C" void __real_F_140018940(CPU*);
+namespace {
+animalwell::LightInt2 point(std::uint64_t bits) {return {std::bit_cast<std::int32_t>(std::uint32_t(bits)),std::bit_cast<std::int32_t>(std::uint32_t(bits>>32))};}
+AwGeometryState* geometry(CPU* c) {
+ if(!aw::readable_profile_active() || (c->mxcsr&0x6000u) || std::fegetround()!=FE_TONEAREST)return nullptr;
+ auto* g=reinterpret_cast<AwGeometryState*>(rd64(0x142be1e20ull));if(!g)return nullptr;
+ const auto* t=aw_geometry_quad_tables(g);
+ if(std::uint32_t(t->bin_index)>=8 || std::uint32_t(t->attribute_index)>=8 || std::uint32_t(t->offset_index)>=8 || std::uint32_t(t->bins[t->bin_index])>=53)return nullptr;
+ const auto offset=t->offsets[t->offset_index];
+ auto valid=[](float n){return std::isfinite(n)&&n>=-2147483648.0f&&n<2147483648.0f;};
+ if(!valid(offset.x)||!valid(offset.y))return nullptr;
+ return g;
+}
+}
+extern "C" void __wrap_F_140018600(CPU* c) {
+ auto* g=geometry(c);if(!g)return __real_F_140018600(c);
+ animalwell::emit_rectangle(*g,point(c->rcx),point(c->rdx));c->rsp+=8;
+}
+extern "C" void __wrap_F_140018940(CPU* c) {
+ auto* g=geometry(c);if(!g)return __real_F_140018940(c);
+ animalwell::emit_selected_line(*g,point(c->rcx),point(c->rdx));c->rsp+=8;
 }

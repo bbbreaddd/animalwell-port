@@ -1,4 +1,8 @@
 add_library(animalwell-recovered STATIC
+  sprite_render.c
+  tile_rendering.cpp
+  map_pixels.cpp
+  ambient_particles.cpp
   geometry_pack.c
   geometry_alloc.c
   geometry_emit.c

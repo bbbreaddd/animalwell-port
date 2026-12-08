@@ -898,8 +898,8 @@ void allocate_texture(Texture &t, unsigned w, unsigned h, unsigned format,
   t.physical_width = w;
   t.physical_height = h;
   if (t.handheld_light_target && renderer && renderer->handheld_room && format == 0) {
-    t.physical_width = w / 2;
-    t.physical_height = h / 2;
+    t.physical_width = w / 4;
+    t.physical_height = h / 4;
   }
   t.format = format;
   t.stored_zero = false;
@@ -1047,7 +1047,7 @@ extern "C" void aw_renderer_handheld_room(int active) {
   glGetIntegerv(GL_TEXTURE_BINDING_2D, &binding);
   for (auto& t : r.textures) {
     if (!t->handheld_light_target) continue;
-    const unsigned divisor = reduced ? 2 : 1;
+    const unsigned divisor = reduced ? 4 : 1;
     const unsigned width = unsigned(aw::le(t->descriptor, 0, 2)) / divisor;
     const unsigned height = unsigned(aw::le(t->descriptor, 2, 2)) / divisor;
     glBindTexture(GL_TEXTURE_2D, t->texture);

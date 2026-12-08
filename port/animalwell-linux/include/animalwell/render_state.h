@@ -23,6 +23,9 @@ void aw_render_bin_pop(AwGeometryState *state);
 /* The getter preserves signed zeros and NaN payloads. */
 AwRenderOffset aw_render_offset_get(const AwGeometryState *state);
 
+void aw_render_attribute_push_copy(AwGeometryState*);
+void aw_render_bin_push_copy(AwGeometryState*);
+
 #ifdef __cplusplus
 }
 #endif

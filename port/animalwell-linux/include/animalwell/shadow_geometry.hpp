@@ -24,4 +24,8 @@ void* emit_geometry_quad(AwGeometryState&,LightInt2 a,LightInt2 b,LightInt2 c,Li
 // Direct arena path for light geometry. Requires capacity for both quads.
 void build_shadow_geometry(AwGeometryState&,LightInt2 light,LightInt2 origin,
     LightInt2 size,std::int32_t distance);
+// Selected tables and arena obey the geometry APIs.
+void emit_rectangle(AwGeometryState&, LightInt2 origin, LightInt2 size);
+void emit_selected_line(AwGeometryState&, LightInt2, LightInt2);
+void emit_selected_line(AwGeometryState&, LightInt2, LightInt2, std::int32_t attribute);
 }

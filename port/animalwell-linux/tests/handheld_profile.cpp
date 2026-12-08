@@ -105,7 +105,7 @@ void check_targets(const char* cache) {
         GLint width = 0, height = 0;
         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &width);
         glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &height);
-        const int divisor = active && profile && target.reduced ? 2 : 1;
+        const int divisor = active && profile && target.reduced ? 4 : 1;
         require(width == 320 / divisor && height == 180 / divisor,
                 "Wrong physical target size after a room transition");
         std::array<GLint, 4> viewport{}, scissor{};

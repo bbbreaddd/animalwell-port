@@ -92,4 +92,16 @@ void build_shadow_geometry(AwGeometryState& state,LightInt2 light,LightInt2 orig
     }};
     build_shadow_geometry(cb,light,origin,size,distance);
 }
+void emit_rectangle(AwGeometryState& s,LightInt2 p,LightInt2 size) {
+    const LightInt2 end{add(p.x,size.x),add(p.y,size.y)};
+    emit_geometry_quad(s,p,{end.x,p.y},end,{p.x,end.y});
+}
+
+void emit_selected_line(AwGeometryState& s,LightInt2 a,LightInt2 b,std::int32_t attribute) {
+    const auto* t=aw_geometry_quad_tables(&s);
+    aw_geometry_emit_line(&s,a.x,a.y,b.x,b.y,t->bins[t->bin_index],attribute);
+}
+void emit_selected_line(AwGeometryState& s,LightInt2 a,LightInt2 b) {
+    const auto* t=aw_geometry_quad_tables(&s);emit_selected_line(s,a,b,t->attributes[t->attribute_index]);
+}
 }

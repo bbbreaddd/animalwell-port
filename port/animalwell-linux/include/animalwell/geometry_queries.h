@@ -33,6 +33,10 @@ uint32_t aw_geometry_bin_start(int32_t bin);
    A non-null output must hold every used byte. Blocks require 0..8192 used bytes;
    stride must be positive. Null output returns zero without changing starts. */
 uint32_t aw_pack_geometry(AwGeometryState *state, void *output, int32_t stride);
+/* Select bins for upload without changing their CPU geometry or counts.
+   All53 starts are updated; mask bits above52 are ignored. */
+uint32_t aw_pack_geometry_selected(AwGeometryState*,void* output,int32_t stride,uint64_t bins);
+
 #ifdef __cplusplus
 }
 #endif

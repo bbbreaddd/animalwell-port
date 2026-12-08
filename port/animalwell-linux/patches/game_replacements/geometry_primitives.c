@@ -41,3 +41,13 @@ void aw_geometry_write_line(const float offset[4], void *output,
         write_vertex(bytes + i * 0x20, position, attribute);
     }
 }
+
+void *aw_geometry_emit_line(AwGeometryState *state,
+    int32_t x0, int32_t y0, int32_t x1, int32_t y1,
+    int32_t bin, int32_t attribute) {
+    float offset[4];
+    aw_geometry_rounded_offset(state, offset);
+    void *output = aw_geometry_alloc(state, bin, 0x40, 2);
+    if (output) aw_geometry_write_line(offset, output, x0, y0, x1, y1, attribute);
+    return output;
+}

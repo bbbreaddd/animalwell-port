@@ -42,7 +42,7 @@ VinePoint constrain(VinePoint point, VinePoint anchor, std::int8_t length) {
 
 void update_vine(VineInstance &instance,
                  std::span<const VineRectangle> rectangles,
-                 const VineMotionCallbacks &callbacks) {
+                 const VineMotionCallbacks &callbacks, unsigned constraint_iterations) {
   auto *data = instance.data;
   if (!data || data->chain_count <= 0)
     return;
@@ -76,7 +76,7 @@ void update_vine(VineInstance &instance,
       }
       for (std::int32_t j = 1; j < count; ++j) {
         auto &node = chains[chain_index][j];
-        for (unsigned iteration = 0; iteration < 6; ++iteration) {
+        for (unsigned iteration = 0; iteration < constraint_iterations; ++iteration) {
           for (const auto &rectangle : rectangles)
             displace_circle_from_rectangle(rectangle.origin, rectangle.size,
                                            node.predicted, 1.0f);
@@ -103,7 +103,7 @@ void update_vine(VineInstance &instance,
   }
 }
 
-void update_room_vines(const VineRoomCallbacks &callbacks) {
+void update_room_vines(const VineRoomCallbacks &callbacks, unsigned constraint_iterations) {
   std::array<VineRectangle, 64> rectangles;
   std::size_t active = 0;
   const auto collisions = callbacks.collision_entries(callbacks.motion.user);
@@ -119,8 +119,15 @@ void update_room_vines(const VineRoomCallbacks &callbacks) {
   auto vines = callbacks.current_vines(callbacks.motion.user);
   for (std::int64_t i = 0; i < vines.count; ++i) {
     update_vine(vines.instances[i], {rectangles.data(), active},
-                callbacks.motion);
+                callbacks.motion, constraint_iterations);
     vines = callbacks.current_vines(callbacks.motion.user);
   }
+}
+void update_vine(VineInstance &instance, std::span<const VineRectangle> rectangles,
+                 const VineMotionCallbacks &callbacks) {
+  update_vine(instance, rectangles, callbacks, 6);
+}
+void update_room_vines(const VineRoomCallbacks &callbacks) {
+  update_room_vines(callbacks, 6);
 }
 } // namespace animalwell

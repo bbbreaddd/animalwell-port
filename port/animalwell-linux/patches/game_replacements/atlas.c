@@ -38,3 +38,20 @@ void aw_atlas_draw_masked_tile(AwGeometryState *state, int32_t x, int32_t y,
     aw_geometry_emit(state,tables->attributes[tables->attribute_index],tables->bins[tables->bin_index],
                      px,py,8.0f,8.0f,(float)((int32_t)rect->x+u),(float)((int32_t)rect->y+v),8.0f,8.0f);
 }
+
+void aw_atlas_draw_rect(AwGeometryState *state, int32_t x, int32_t y, const AwAtlasRect *rect) {
+    aw_geometry_emit_rotated(state,(float)x,(float)y,(float)rect->width,(float)rect->height,
+                             (float)rect->x,(float)rect->y,(float)rect->width,(float)rect->height,0);
+}
+
+void aw_atlas_draw_scaled(AwGeometryState *state, const AwSpriteAtlasEntry *atlas,
+                          uint16_t id, int32_t x, int32_t y, int32_t width, int32_t height,
+                          int32_t frame, uint8_t flip_x, uint8_t flip_y, uint8_t rotation) {
+    const AwSpriteAtlasEntry *entry = &atlas[id];
+    int32_t u = entry->width * frame + (flip_x ? entry->width : 0) + entry->x;
+    int32_t v = (flip_y ? entry->height : 0) + entry->y;
+    int32_t du = flip_x ? -(int32_t)entry->width : entry->width;
+    int32_t dv = flip_y ? -(int32_t)entry->height : entry->height;
+    aw_geometry_emit_rotated(state,(float)x,(float)y,(float)width,(float)height,
+                             (float)u,(float)v,(float)du,(float)dv,rotation);
+}

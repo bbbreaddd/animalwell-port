@@ -41,6 +41,8 @@ struct VineMotionCallbacks {
 // The rectangle count must fit a nonnegative signed 32-bit count.
 void update_vine(VineInstance &, std::span<const VineRectangle>,
                  const VineMotionCallbacks &);
+void update_vine(VineInstance &, std::span<const VineRectangle>,
+                 const VineMotionCallbacks &, unsigned constraint_iterations);
 
 struct VineCollisionEntry {
   const VinePoint *position;
@@ -67,4 +69,5 @@ struct VineRoomCallbacks {
 // At most 64 active colliders, matching the original stack array capacity.
 // Collect colliders once; reread the vine list after every instance update.
 void update_room_vines(const VineRoomCallbacks &);
+void update_room_vines(const VineRoomCallbacks &, unsigned constraint_iterations);
 } // namespace animalwell

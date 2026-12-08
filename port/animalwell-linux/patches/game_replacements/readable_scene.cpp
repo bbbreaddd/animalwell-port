@@ -149,16 +149,15 @@ std::uintptr_t render_readable_scene(const animalwell::SceneGpu& gpu, ReadableSc
     atlas(); bin(1);
     clear(0x690); target(0x690); pipeline(0xd48); bin(2);
     pipeline(0xe48); bin(3);
-    clear(0x6e0); target(0x6e0); pipeline(0xd48); bin(9);
-    pipeline(0xe48); bin(11);
-    pipeline(0xd48); bin(12); bin(14); bin(17); optional_geometry();
-    pipeline(0xe48); bin(20);
+    // Sprite coverage stays empty to avoid a second submission of every actor.
+    clear(0x6e0);
+    // This foreground image also carries visible terrain art.
     clear(0x6d0); target(0x6d0); pipeline(0xe48); bin(24);
     pipeline(0xd48); bin(23); bin(26);
     pipeline(0xf68); bin(40);
 
-    // Keep the authored red visibility field and its canonical blue/dark
-    // multiply response. Normal maps, coverage packing and blur passes vanish.
+    // Pack terrain/background coverage while retaining the soft authored
+    // visibility field.
     clear(0x6e8); target(0x6e8); atlas(); pipeline(0xd48); bin(36);
     if (visibility_filter_enabled()) {
         pipeline(0xf88); texture(2, 0x6d0); texture(3, 0x690); texture(5, 0x6e0); draw();

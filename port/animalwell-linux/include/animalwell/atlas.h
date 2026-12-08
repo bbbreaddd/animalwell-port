@@ -34,6 +34,11 @@ void aw_atlas_draw_tile(AwGeometryState *state, const AwSpriteAtlasEntry *atlas,
 void aw_atlas_draw_masked_tile(AwGeometryState *state, int32_t x, int32_t y,
                                const AwAtlasRect *rect, uint8_t edges);
 
+void aw_atlas_draw_rect(AwGeometryState*,int32_t x,int32_t y,const AwAtlasRect*);
+void aw_atlas_draw_scaled(AwGeometryState*,const AwSpriteAtlasEntry*,uint16_t id,
+    int32_t x,int32_t y,int32_t width,int32_t height,int32_t frame,
+    uint8_t flip_x,uint8_t flip_y,uint8_t rotation);
+
 #ifdef __cplusplus
 }
 #endif

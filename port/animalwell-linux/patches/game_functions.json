@@ -83,6 +83,10 @@
     "14003b590": "patches/game_replacements/recovered_particle_contacts.cpp",
     "1400cb970": "patches/game_replacements/recovered_vines.cpp",
     "140065780": "patches/game_replacements/recovered_environment.cpp",
+    "1400ff700": "patches/game_replacements/recovered_collision_queries.cpp",
+    "1400ffa30": "patches/game_replacements/recovered_collision_queries.cpp",
+    "14006fb80": "patches/game_replacements/recovered_collision_queries.cpp",
+    "1401000c0": "patches/game_replacements/recovered_collision_queries.cpp",
     "140001e70": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "140001ef0": "patches/game_replacements/recovered_geometry_leaves.cpp",
     "140002060": "patches/game_replacements/recovered_geometry_leaves.cpp",
@@ -91,7 +95,16 @@
     "1400029e0": "patches/game_replacements/recovered_room_lookup.cpp",
     "140048090": "patches/game_replacements/recovered_tile_rendering.cpp",
     "14001a6a0": "patches/game_replacements/recovered_tile_rendering.cpp",
-    "14001a4a0": "patches/game_replacements/recovered_tile_rendering.cpp"
+    "14001a4a0": "patches/game_replacements/recovered_tile_rendering.cpp",
+    "140047ef0": "patches/game_replacements/recovered_tile_rendering.cpp",
+    "140018600": "patches/game_replacements/recovered_geometry_leaves.cpp",
+    "140018940": "patches/game_replacements/recovered_geometry_leaves.cpp",
+    "14002cb90": "patches/game_replacements/recovered_ambient_particles.cpp",
+    "1400734e0": "patches/game_replacements/recovered_ambient_particles.cpp",
+    "14006b820": "patches/game_replacements/recovered_environment.cpp",
+    "14001a160": "patches/game_replacements/recovered_environment.cpp",
+    "1400658f0": "patches/game_replacements/recovered_environment.cpp",
+    "140065970": "patches/game_replacements/recovered_environment.cpp"
   },
   "intentional_fatal_replacements": [
     "140105500",

@@ -28,6 +28,10 @@ void aw_geometry_write_line(const float offset[4], void *output,
     int32_t x0, int32_t y0, int32_t x1, int32_t y1, int32_t attribute);
 
 
+/* Reserve and write one primitive, retaining vertex tails. */
+void *aw_geometry_emit_line(AwGeometryState*,int32_t x0,int32_t y0,
+    int32_t x1,int32_t y1,int32_t bin,int32_t attribute);
+
 #ifdef __cplusplus
 }
 #endif

@@ -85,7 +85,9 @@ if(AW_PRIVATE_BOOT)
  target_sources(aw-boot PRIVATE patches/game_replacements/recovered_renderer.cpp patches/game_replacements/readable_scene.cpp
    patches/game_replacements/recovered_particle_contacts.cpp patches/game_replacements/recovered_vines.cpp patches/game_replacements/recovered_environment.cpp
    patches/game_replacements/recovered_geometry_leaves.cpp patches/game_replacements/recovered_room_lookup.cpp
+   patches/game_replacements/recovered_ambient_particles.cpp
    patches/game_replacements/recovered_tile_rendering.cpp
+   patches/game_replacements/recovered_collision_queries.cpp
    patches/game_replacements/recovered_font_runtime.cpp patches/game_replacements/recovered_frame_update.cpp)
  set(replacement_map "${CMAKE_CURRENT_SOURCE_DIR}/patches/game_functions.json")
  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${replacement_map}")
@@ -97,6 +99,10 @@ if(AW_PRIVATE_BOOT)
   target_link_options(aw-boot PRIVATE "-Wl,--wrap=F_${address}")
  endforeach()
  target_link_libraries(aw-boot PRIVATE animalwell-recovered)
+ add_executable(geometry-pack-selection-test tests/geometry_pack_selection.cpp)
+ target_link_libraries(geometry-pack-selection-test PRIVATE animalwell-recovered)
+ add_test(NAME geometry-pack-selection COMMAND geometry-pack-selection-test)
+
  if(CMAKE_CROSSCOMPILING)
   target_include_directories(aw-boot SYSTEM PRIVATE "${AW_CROSS_ROOT}/usr/include/aarch64-linux-gnu")
   target_link_options(aw-boot PRIVATE -Wl,--allow-shlib-undefined)

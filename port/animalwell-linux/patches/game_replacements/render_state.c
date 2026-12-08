@@ -45,3 +45,18 @@ AwRenderOffset aw_render_offset_get(const AwGeometryState *state) {
     memcpy(&result,&tables->offsets[tables->offset_index],sizeof(result));
     return result;
 }
+
+
+void aw_render_attribute_push_copy(AwGeometryState *state) {
+    AwGeometryQuadTables *tables = aw_geometry_quad_tables(state);
+    int32_t index = tables->attribute_index;
+    tables->attributes[index + 1] = tables->attributes[index];
+    ++tables->attribute_index;
+}
+
+void aw_render_bin_push_copy(AwGeometryState *state) {
+    AwGeometryQuadTables *tables = aw_geometry_quad_tables(state);
+    int32_t index = tables->bin_index;
+    tables->bins[index + 1] = tables->bins[index];
+    ++tables->bin_index;
+}

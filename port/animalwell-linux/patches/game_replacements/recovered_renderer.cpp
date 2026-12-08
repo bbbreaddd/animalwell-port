@@ -116,7 +116,13 @@ void* begin_geometry(void* u) {
     auto& b=bridge(u); b.arguments(); return reinterpret_cast<void*>(b.call(0x218));
 }
 void pack(void* u,void* output) {
-    auto& b=bridge(u); b.packed=aw_pack_geometry(b.geometry(),output,32);
+    auto& b=bridge(u);
+    const auto renderer=reinterpret_cast<const void*>(b.caller.rcx);
+    const bool compact=readable_profile() && !(rd8(b.caller.rcx+0x19d9d4)&2) &&
+        aw::readable_scene_supported(renderer,b.geometry());
+    constexpr std::uint64_t unused=(UINT64_C(1)<<4)|(UINT64_C(1)<<5)|(UINT64_C(1)<<6)|
+        (UINT64_C(1)<<37)|(UINT64_C(1)<<38)|(UINT64_C(1)<<39);
+    b.packed=aw_pack_geometry_selected(b.geometry(),output,32,compact?~unused:UINT64_MAX);
 }
 void end_geometry(void* u) {
     auto& b=bridge(u); auto& c=b.arguments(); c.rax=b.packed;

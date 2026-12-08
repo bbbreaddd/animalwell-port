@@ -1,6 +1,10 @@
 {
   "schema": 1,
   "native_sources": {
+    "patches/game_replacements/recovered_collision_queries.cpp": {
+      "targets": [],
+      "reason": "The four collision adapters retain their explicit translated fallback functions; numeric helpers have no additional guest callbacks."
+    },
     "patches/game_replacements/recovered_environment.cpp": {
       "targets": [],
       "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
@@ -64,6 +68,10 @@
     "runtime/boot_tls.c": {
       "targets": [],
       "reason": "All explicit guest symbol references in this adapter, including helper functions and pointer arrays, are conservative outgoing dependencies."
+    },
+    "patches/game_replacements/recovered_ambient_particles.cpp": {
+      "targets": [],
+      "reason": "Explicit translated fallback and scalar/input calls remain conservative outgoing dependencies."
     }
   },
   "dispatch_sources": {

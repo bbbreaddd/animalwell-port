@@ -67,6 +67,7 @@ extern "C" void __wrap_F_1400cb970(CPU* cpu) {
     }
     Environment environment{reinterpret_cast<const std::byte*>(cpu->rcx)};
     const animalwell::VineRoomCallbacks callbacks{{&environment, motion}, colliders, vines};
-    animalwell::update_room_vines(callbacks);
+    // Fewer constraint passes reduce decorative foliage work at the same update rate.
+    animalwell::update_room_vines(callbacks, 2);
     cpu->rsp += 8;
 }
