@@ -1,4 +1,4 @@
-"""Build the ARM64 musl, object-only Clang 17 for the first-launch kit."""
+"""Build the ARM64 musl Clang 17 for the first-launch kit."""
 
 import argparse
 import hashlib

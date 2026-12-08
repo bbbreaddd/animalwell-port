@@ -31,13 +31,26 @@ def main():
     compile_prefix = runner + [str(loader), '--library-path', str(tools / 'lib')] + command
     with tempfile.TemporaryDirectory(prefix='aw-instructions-') as temporary:
         work = Path(temporary)
+        probe = work / 'probe.c'
+        probe.write_text('int probe(void) { return 0; }\n')
+        invalid = subprocess.run(compile_prefix + ['-mllvm', '-aw-invalid-backend-option',
+            '-o', str(work / 'invalid.o'), str(probe)], capture_output=True, text=True)
+        if invalid.returncode == 0 or 'aw-invalid-backend-option' not in invalid.stderr:
+            raise RuntimeError('Packaged compiler must reject unknown LLVM backend options')
         generated = work / 'instructions.c'
         subprocess.run([args.emitter.resolve(), generated], check=True)
+        includes = ['-I', str(ROOT / 'include'), '-I', str(args.framework.resolve() / 'runtime')]
+        prelude = work / 'prelude.h'
+        prelude.write_text('#include "cpu.h"\n#include "x86_estimates.h"\n#include "x86_semantics.h"\n')
+        pch = work / 'prelude.pch'
+        precompile = list(compile_prefix)
+        precompile[precompile.index('-emit-obj')] = '-emit-pch'
+        subprocess.run(precompile + includes + ['-x', 'c-header', '-o', str(pch), str(prelude)], check=True)
         objects = []
         for source in (generated, ROOT / 'tests/instruction_semantics.c'):
             obj = work / (source.stem + '.o')
-            subprocess.run(compile_prefix + ['-I', str(ROOT / 'include'), '-I',
-                str(args.framework.resolve() / 'runtime'), '-o', str(obj), str(source)], check=True)
+            subprocess.run(compile_prefix + includes + ['-include-pch', str(pch),
+                '-o', str(obj), str(source)], check=True)
             objects.append(str(obj))
         binary = work / 'instruction-test'
         link = [args.linker]

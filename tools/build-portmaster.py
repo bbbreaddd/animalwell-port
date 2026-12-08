@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,8 +98,17 @@ def compiler_kit(work, downloads, probe):
         target.unlink(missing_ok=True)
         shutil.copy2(source, target)
     compiler = kit / "bin/clang-17"
-    if not compiler.is_file():
-        run(sys.executable, PREPARE / "build_small_clang.py", compiler, "--downloads", downloads)
+    identity = hashlib.sha256()
+    for name in ("build_small_clang.py", "small_clang.patch", "small_clang.sha256"):
+        identity.update((PREPARE / name).read_bytes())
+    compiler_id = identity.hexdigest() + "\n"
+    stamp = compiler.with_suffix(".build-id")
+    if not compiler.is_file() or not stamp.is_file() or stamp.read_text() != compiler_id:
+        with tempfile.TemporaryDirectory(dir=compiler.parent) as temporary:
+            pending = Path(temporary) / compiler.name
+            run(sys.executable, PREPARE / "build_small_clang.py", pending, "--downloads", downloads)
+            pending.replace(compiler)
+        stamp.write_text(compiler_id)
     resource = Path(subprocess.check_output(["clang", "-print-resource-dir"], text=True).strip())
     shutil.copytree(resource / "include", kit / "include", dirs_exist_ok=True)
 

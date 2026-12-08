@@ -228,6 +228,20 @@ int main(int argc, char **argv) {
     Args clang = loader;
     const auto compiler = aw_handheld_compiler_arguments(tools);
     clang.insert(clang.end(), compiler.begin(), compiler.end());
+    // Every translated unit shares these declarations and instruction helpers.
+    const auto prelude = work / "boot/compile-prelude.h";
+    {
+      std::ofstream header(prelude);
+      if (!(header << "#include \"cpu.h\"\n#include \"funcs.h\"\n"
+                      "#include \"x86_estimates.h\"\n#include \"x86_semantics.h\"\n"))
+        throw std::runtime_error("Cannot write compiler prelude");
+    }
+    const auto pch = output / "compile-prelude.pch";
+    auto precompile = clang;
+    *std::find(precompile.begin(), precompile.end(), "-emit-obj") = "-emit-pch";
+    precompile.insert(precompile.end(), {"-x", "c-header", "-o", pch.string(), prelude.string()});
+    run(std::move(precompile));
+    clang.insert(clang.end(), {"-include-pch", pch.string()});
     std::cout << "Compiling " << sources.size() << " files in " << units.size() << " units\n" << std::flush;
     const auto progress_interval = std::max<std::size_t>(1, units.size() / 10);
     std::atomic_size_t completed = 0;

@@ -1,13 +1,15 @@
 --- cc1_main.cpp
 +++ cc1_main.cpp
-@@ -17,0 +18 @@
+@@ -17,0 +18,2 @@
 +#include "clang/CodeGen/CodeGenAction.h"
++#include "clang/Frontend/FrontendActions.h"
 @@ -27 +27,0 @@
 -#include "clang/FrontendTool/Utils.h"
 @@ -30 +29,0 @@
 -#include "llvm/LinkAllPasses.h"
-@@ -36,0 +36 @@
+@@ -36,0 +36,2 @@
 +#include "llvm/Support/CommandLine.h"
++#include "llvm/ADT/SmallVector.h"
 @@ -197,4 +197,5 @@
 -  llvm::InitializeAllTargets();
 -  llvm::InitializeAllTargetMCs();
@@ -18,20 +20,29 @@
 +  LLVMInitializeAArch64TargetMC();
 +  LLVMInitializeAArch64AsmPrinter();
 +  LLVMInitializeAArch64AsmParser();
-@@ -249 +250,11 @@
+@@ -249 +252,20 @@
 -    Success = ExecuteCompilerInvocation(Clang.get());
 +    const auto &options = Clang->getFrontendOpts();
++    if (!options.LLVMArgs.empty()) {
++      llvm::SmallVector<const char *, 16> args{Argv0};
++      for (const auto &arg : options.LLVMArgs)
++        args.push_back(arg.c_str());
++      llvm::cl::ParseCommandLineOptions(args.size(), args.data());
++    }
 +    if (options.ShowVersion) {
 +      llvm::cl::PrintVersionMessage();
 +      Success = true;
 +    } else if (options.ProgramAction == frontend::EmitObj) {
 +      EmitObjAction action;
 +      Success = Clang->ExecuteAction(action);
++    } else if (options.ProgramAction == frontend::GeneratePCH) {
++      GeneratePCHAction action;
++      Success = Clang->ExecuteAction(action);
 +    } else {
-+      std::fprintf(stderr, "This compiler supports -cc1 -emit-obj only.\n");
++      std::fprintf(stderr, "This compiler supports -cc1 -emit-obj and -emit-pch only.\n");
 +      Success = false;
 +    }
-@@ -292,0 +304,9 @@
+@@ -292,0 +315,9 @@
 +}
 +
 +int main(int argc, char **argv) {
